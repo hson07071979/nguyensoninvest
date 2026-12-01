@@ -3,11 +3,63 @@
  "book_id": "LIVE_PAPER",
  "nav_source": "portfolio.json",
  "nav0": 1000000000.0,
- "cash": 1001073380.0,
- "nav": 1001073380,
- "session_done": "2026-11-30",
- "updated": "2026-11-30T21:38:26",
- "open": [],
+ "cash": 902025030.0,
+ "nav": 1000925030,
+ "session_done": "2026-12-01",
+ "updated": "2026-12-01T21:33:23",
+ "open": [
+  {
+   "book_id": "LIVE_PAPER",
+   "position_source": "hard",
+   "nav_source": "portfolio.json",
+   "hard": "mua",
+   "sym": "TCB",
+   "name": "Ngân hàng Thương mại Cổ phần Kỹ thương Việt Nam",
+   "sector": "Ngân hàng",
+   "entry": "2026-12-01",
+   "entry_px": 21500.0,
+   "cost_px": 21532.25,
+   "sh": 4600,
+   "cost": 99048350,
+   "peak": 0.0,
+   "b10": 0,
+   "b20": 0,
+   "part": false,
+   "pyr": false,
+   "held": 0,
+   "light": "DO",
+   "score": null,
+   "ordimb": null,
+   "probe_fail": false,
+   "cond9": null,
+   "ordimb_min": 1.4,
+   "prod_config_hash": "f270b7ac5c06",
+   "size_theo": 10.0,
+   "size_reasons": [],
+   "hard_id": "H20261201T144748-TCB",
+   "last": 21.5,
+   "last_day": "2026-12-01",
+   "pnl": 0.0,
+   "x0": {
+    "date": "2026-12-01",
+    "pos_pct": 9.88,
+    "sector_pct": 9.88,
+    "total_pct": 9.88,
+    "nav": 1000925030
+   },
+   "peak_gain": 0.0,
+   "gain": -0.15,
+   "profit_lock_active": false,
+   "profit_floor": null,
+   "profit_trigger": null,
+   "sellable": false,
+   "exit_reason": null,
+   "pending_exit": null,
+   "exit_phan": 1.0,
+   "action": "GIỮ",
+   "earliest_sell": "T+3"
+  }
+ ],
  "closed": [
   {
    "book_id": "LIVE_PAPER",
@@ -173,6 +225,12 @@
   }
  ],
  "log": [
+  {
+   "date": "2026-12-01",
+   "items": [
+    "HARD MUA TCB 21.50 × 4,600 cp (9.9% NAV · ngành 9.9% · tổng cổ phiếu 9.9% NAV · anh Sơn nhập 10.0%)"
+   ]
+  },
   {
    "date": "2026-11-26",
    "items": [
@@ -415,18 +473,18 @@
   "sector_cap_ok": true,
   "pyr_sector_over": [],
   "now": {
-   "max_pos_pct": 0.0,
-   "max_sector_pct": 0.0,
-   "total_pct": 0.0
+   "max_pos_pct": 9.88,
+   "max_sector_pct": 9.88,
+   "total_pct": 9.88
   },
   "pnl_reconcile_ok": true,
   "ok": true
  },
  "stats": {
-  "n_open": 0,
+  "n_open": 1,
   "n_closed": 7,
   "winrate": 42.9,
-  "total_return": 0.11,
+  "total_return": 0.09,
   "best": 4.58,
   "worst": -6.19,
   "since": "2026-09-14"
@@ -491,6 +549,7 @@
  ],
  "hard_done": [
   "H20261029T173101-ORS",
-  "H20261126T141724-VPI"
+  "H20261126T141724-VPI",
+  "H20261201T144748-TCB"
  ]
 }
