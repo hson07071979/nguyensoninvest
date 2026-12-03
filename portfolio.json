@@ -4,9 +4,9 @@
  "nav_source": "portfolio.json",
  "nav0": 1000000000.0,
  "cash": 902025030.0,
- "nav": 999545030,
- "session_done": "2026-12-02",
- "updated": "2026-12-02T21:37:48",
+ "nav": 998625030,
+ "session_done": "2026-12-03",
+ "updated": "2026-12-03T21:35:04",
  "open": [
   {
    "book_id": "LIVE_PAPER",
@@ -23,10 +23,10 @@
    "cost": 99048350,
    "peak": 0.0031464431260086467,
    "b10": 0,
-   "b20": 1,
+   "b20": 2,
    "part": false,
    "pyr": false,
-   "held": 1,
+   "held": 2,
    "light": "DO",
    "score": null,
    "ordimb": null,
@@ -37,9 +37,9 @@
    "size_theo": 10.0,
    "size_reasons": [],
    "hard_id": "H20261201T144748-TCB",
-   "last": 21.2,
-   "last_day": "2026-12-02",
-   "pnl": -1.79,
+   "last": 21.0,
+   "last_day": "2026-12-03",
+   "pnl": -2.72,
    "x0": {
     "date": "2026-12-01",
     "pos_pct": 9.88,
@@ -48,7 +48,7 @@
     "nav": 1000925030
    },
    "peak_gain": 0.31,
-   "gain": -1.54,
+   "gain": -2.47,
    "profit_lock_active": false,
    "profit_floor": null,
    "profit_trigger": null,
@@ -58,13 +58,12 @@
    "exit_phan": 1.0,
    "action": "GIỮ",
    "earliest_sell": "T+3",
-   "last_adj": 21.2,
-   "last_val": 21200.0,
+   "last_adj": 21.0,
+   "last_val": 21000.0,
    "k_adj": 1.0,
-   "last_done": "2026-12-02",
+   "last_done": "2026-12-03",
    "cost_basis": "cost_px = gia khop x (1 + phi mua); gain = AdjClose / (cost_px x k_adj) - 1",
    "tail_adj": [
-    22933.33,
     22766.67,
     22800.0,
     22533.33,
@@ -93,7 +92,8 @@
     20150.0,
     20350.0,
     21600.0,
-    21200.0
+    21200.0,
+    21000.0
    ]
   }
  ],
@@ -510,9 +510,9 @@
   "sector_cap_ok": true,
   "pyr_sector_over": [],
   "now": {
-   "max_pos_pct": 9.76,
-   "max_sector_pct": 9.76,
-   "total_pct": 9.76
+   "max_pos_pct": 9.67,
+   "max_sector_pct": 9.67,
+   "total_pct": 9.67
   },
   "pnl_reconcile_ok": true,
   "ok": true
@@ -521,7 +521,7 @@
   "n_open": 1,
   "n_closed": 7,
   "winrate": 42.9,
-  "total_return": -0.05,
+  "total_return": -0.14,
   "best": 4.58,
   "worst": -6.19,
   "since": "2026-09-14"
