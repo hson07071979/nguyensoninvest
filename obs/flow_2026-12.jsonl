@@ -390,3 +390,4 @@
 {"at": "2026-12-08T18:15:55", "session": "2026-12-08", "expected": 180, "received": 180, "buy_count": 146, "sell_count": 147, "buy_qty": 179, "sell_qty": 179, "ordimb": 146}
 {"at": "2026-12-08T18:30:48", "session": "2026-12-08", "expected": 180, "received": 180, "buy_count": 146, "sell_count": 147, "buy_qty": 179, "sell_qty": 179, "ordimb": 146}
 {"at": "2026-12-08T18:45:48", "session": "2026-12-08", "expected": 180, "received": 180, "buy_count": 146, "sell_count": 147, "buy_qty": 179, "sell_qty": 179, "ordimb": 146}
+{"at": "2026-12-08T19:01:06", "session": "2026-12-08", "expected": 180, "received": 180, "buy_count": 146, "sell_count": 147, "buy_qty": 179, "sell_qty": 179, "ordimb": 146}
