@@ -3,11 +3,61 @@
  "book_id": "LIVE_PAPER",
  "nav_source": "portfolio.json",
  "nav0": 1000000000.0,
- "cash": 1000218930.0,
- "nav": 1000218930,
- "session_done": "2026-12-08",
- "updated": "2026-12-08T21:32:19",
- "open": [],
+ "cash": 916608702.5,
+ "nav": 1000093702,
+ "session_done": "2026-12-09",
+ "updated": "2026-12-09T21:38:04",
+ "open": [
+  {
+   "book_id": "LIVE_PAPER",
+   "position_source": "engine_signal",
+   "nav_source": "portfolio.json",
+   "sym": "ORS",
+   "name": "Công ty Cổ phần Chứng khoán Tiên Phong",
+   "sector": "Dịch vụ tài chính",
+   "entry": "2026-12-09",
+   "entry_px": 14150.0,
+   "cost_px": 14171.225,
+   "sh": 5900,
+   "cost": 83610228,
+   "peak": 0.0,
+   "b10": 0,
+   "b20": 0,
+   "part": false,
+   "pyr": false,
+   "held": 0,
+   "light": "DO",
+   "score": 53.9,
+   "ordimb": 1.054,
+   "probe_fail": true,
+   "cond9": "TRUOT",
+   "ordimb_min": 1.4,
+   "prod_config_hash": "f270b7ac5c06",
+   "size_theo": 8.4,
+   "size_reasons": [],
+   "last": 14.15,
+   "last_day": "2026-12-09",
+   "pnl": 0.0,
+   "x0": {
+    "date": "2026-12-09",
+    "pos_pct": 8.35,
+    "sector_pct": 8.35,
+    "total_pct": 8.35,
+    "nav": 1000093702
+   },
+   "peak_gain": 0.0,
+   "gain": -0.15,
+   "profit_lock_active": false,
+   "profit_floor": null,
+   "profit_trigger": null,
+   "sellable": false,
+   "exit_reason": null,
+   "pending_exit": "Cond9 không xác nhận — bán lệnh thăm dò",
+   "exit_phan": 1.0,
+   "action": "CHỜ T+3 — Cond9 không xác nhận — bán lệnh thăm dò (chưa bán được, xét lại ATC T+3)",
+   "earliest_sell": "T+3"
+  }
+ ],
  "closed": [
   {
    "book_id": "LIVE_PAPER",
@@ -198,6 +248,13 @@
   }
  ],
  "log": [
+  {
+   "date": "2026-12-09",
+   "items": [
+    "MUA DÒ ORS lúc chốt 14:25 — tối ĐK9 = 1.054 (cần ≥ 1.4): không xác nhận, bán ATC T+3",
+    "MUA ORS 14.15 × 5,900 cp (8.4% NAV · ngành 8.3% · tổng cổ phiếu 8.3% NAV · lý thuyết 8.4% · đèn Đỏ · OrdImb 1.054)"
+   ]
+  },
   {
    "date": "2026-12-04",
    "items": [
@@ -452,18 +509,18 @@
   "sector_cap_ok": true,
   "pyr_sector_over": [],
   "now": {
-   "max_pos_pct": 0.0,
-   "max_sector_pct": 0.0,
-   "total_pct": 0.0
+   "max_pos_pct": 8.35,
+   "max_sector_pct": 8.35,
+   "total_pct": 8.35
   },
   "pnl_reconcile_ok": true,
   "ok": true
  },
  "stats": {
-  "n_open": 0,
+  "n_open": 1,
   "n_closed": 8,
   "winrate": 37.5,
-  "total_return": 0.02,
+  "total_return": 0.01,
   "best": 4.58,
   "worst": -6.19,
   "since": "2026-09-14"
