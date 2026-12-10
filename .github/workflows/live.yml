@@ -127,7 +127,8 @@ jobs:
             # R48 CHOT 14:25: nhip nghi vat qua 14:25 thi thuc day dung 14:25:15 de bao chot som nhat
             # (chuong + bo may deu tinh tren nen phut truoc 14:25, quet tre van ra cung ma).
             GIAY=$(( 10#$(TZ=Asia/Ho_Chi_Minh date '+%H')*3600 + 10#$(TZ=Asia/Ho_Chi_Minh date '+%M')*60 + 10#$(TZ=Asia/Ho_Chi_Minh date '+%S') ))
-            CHOT=$(( 14*3600 + 25*60 + 15 ))
+            CH=$(python3 -c "import json;print(int((json.load(open('thresholds.json')).get('cfg') or {}).get('chot_phut') or 1425))" 2>/dev/null || echo 1425)
+            CHOT=$(( (10#$CH / 100)*3600 + (10#$CH % 100)*60 + 15 ))   # R58: gio chot theo cfg (PROD 14:10)
             if [ "$GIAY" -lt "$CHOT" ] && [ $(( GIAY + NGHI )) -gt "$CHOT" ]; then
               NGHI=$(( CHOT - GIAY ))
             fi

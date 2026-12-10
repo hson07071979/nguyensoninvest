@@ -622,7 +622,7 @@ def gui_telegram(hits, ses, cu_mua, cu_ses, den, frac, T=None, den_tt=None, xac_
             return (f"*ƯU TIÊN {h['uu_tien']}/{h['n_ung_vien']}* · " if h.get('uu_tien') and (h.get('n_ung_vien') or 0) > 1 else '')
 
         # 27/11/2026 (ca GAS): ghi ro CACH DAT LENH va, voi lenh DU PHONG, rui ro dong cua hut KL
-        _cuoi = ["", "Cách đặt: LO ngay ở giá bán tốt nhất trong 14:25–14:30 (phiên liên tục). Phần chưa khớp → huỷ, "
+        _cuoi = ["", "Cách đặt: LO ngay ở giá bán tốt nhất, trước 14:30 (phiên liên tục). Phần chưa khớp → huỷ, "
                      "đặt lại lệnh ATC lúc 14:30. Mã đang sát/ở trần: đặt càng sớm càng tốt — ATC trần dư mua rất khó khớp.",
                  f"Tối ~18–19h xác nhận ĐK1–8 bằng số đóng cửa + Điều kiện 9: đạt → giữ; không đạt → bán 100% ATC T+{sf}."]
         _dp_ = [h for h in giu if h.get('mua_do_du_phong') and not h.get('chot')]
