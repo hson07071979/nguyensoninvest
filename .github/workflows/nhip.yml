@@ -60,9 +60,14 @@ jobs:
           # 14:25:20 rồi quét lại ngay. Tin CHỐT MUA DÒ 14:25 không còn phụ thuộc việc GitHub khởi động máy
           # mới cho nhịp 14:25 (đo 02/10–12/11: bản ghi sau chốt trung vị 14:27:02, 2/31 phiên sau 14:30).
           # Nhịp 14:25 của đồng hồ vẫn chạy sau đó như một lần soát lại.
+          # Gio chot doc tu thresholds.json (cfg.chot_phut, PROD 1410 tu R58 10/12/2026); thieu thi 1425 nhu cu.
+          CH=$(python3 -c "import json;print(int((json.load(open('thresholds.json')).get('cfg') or {}).get('chot_phut') or 1425))" 2>/dev/null || echo 1425)
+          CHH=$(( 10#$CH / 100 )); CHM=$(( 10#$CH % 100 ))
+          TRUOC=$(( CHH*100 + CHM - 5 )); [ $(( CHM )) -lt 5 ] && TRUOC=$(( (CHH-1)*100 + CHM + 55 ))
           hm=$(TZ=Asia/Ho_Chi_Minh date +%H%M)
-          if [ "$hm" -ge 1420 ] && [ "$hm" -lt 1425 ]; then
-            cho=$(( $(TZ=Asia/Ho_Chi_Minh date -d 'today 14:25:20' +%s) - $(date +%s) ))
-            if [ "$cho" -gt 0 ] && [ "$cho" -lt 330 ]; then echo "chờ ${cho}s tới 14:25:20 để chốt"; sleep "$cho"; fi
+          if [ "$hm" -ge "$TRUOC" ] && [ "$hm" -lt "$CH" ]; then
+            MOC=$(printf '%02d:%02d:20' $CHH $CHM)
+            cho=$(( $(TZ=Asia/Ho_Chi_Minh date -d "today $MOC" +%s) - $(date +%s) ))
+            if [ "$cho" -gt 0 ] && [ "$cho" -lt 330 ]; then echo "chờ ${cho}s tới $MOC để chốt"; sleep "$cho"; fi
             mot_nhip
           fi
