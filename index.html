@@ -9356,7 +9356,8 @@ function tcBang(ds, cot, the) {
 function tcCss() {
   if (document.getElementById('tccss')) return;
   const st = document.createElement('style'); st.id = 'tccss';
-  st.textContent = `@media (max-width:600px){
+  st.textContent = `.tcnd{background:var(--card,#fff);border-left:3px solid var(--accent,#2b6cb0);padding:10px 12px;margin:8px 0 10px;font-size:13.5px;line-height:1.6;border-radius:4px}
+@media (max-width:600px){
   table.tcthe thead{display:none}
   table.tcthe tr{display:block;padding:10px 0;border-bottom:1px solid var(--line,#e5e5e5)}
   table.tcthe td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;white-space:normal!important;border:0!important;padding:3px 0!important;text-align:right!important}
@@ -9440,20 +9441,33 @@ function pageToanCanh(root) {
     const R = (typeof D !== 'undefined' && D.regime) || [], L = R[R.length - 1];
     const den = L ? `Đèn thị trường NSI đang ${(LIGHTNAME[L.light] || '').toUpperCase()}: ${TC_DEN_Y[L.light] || ''}` : null;
     const doc = [den].concat(T.doc_nhanh || []).filter(Boolean);
-    const muc = (so, ten, mo, noi) => `<div class="ptband"><b>${so} · ${ten}</b><span>${mo}</span></div>${noi}`;
+    // 13/12/2026: nhận định viết mỗi ngày theo khung cố định (toan_canh_ld.py) — chỉ có khi đúng ngày số liệu
+    const LD = T.luan_diem || null, LM = (LD && LD.muc) || {};
+    const nd = k => { const m = LM[k]; return m ? `<div class="tcnd"><div><b>Nhận định:</b> ${esc(m.nhan_dinh)}</div>
+      <div class="muted" style="margin-top:4px"><b>Điều làm thay đổi:</b> ${esc(m.doi_khi)}</div></div>` : ''; };
+    const muc = (so, ten, mo, noi, k) => `<div class="ptband"><b>${so} · ${ten}</b><span>${mo}</span></div>${nd(k)}${noi}`;
+    const ldTop = LD ? `<div class="card tcld" style="margin-bottom:10px"><div class="pth">Nhận định hôm nay</div>
+        <div style="font-size:18px;font-weight:700;line-height:1.35;margin:2px 0 8px">${esc(LD.tieu_de)}</div>
+        <ul style="margin:0;padding-left:18px;line-height:1.7;font-size:14px">${(LD.tom_tat || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+    const ldEnd = LD ? `<div class="card tcld" style="margin-top:14px"><div class="pth">Kết luận</div>
+        <div style="font-size:14px;line-height:1.65">${esc(LD.ket_luan)}</div>
+        <div class="muted" style="font-size:13px;margin-top:8px"><b>Nhận định này sai khi:</b></div>
+        <ul style="margin:2px 0 0;padding-left:18px;font-size:13px;line-height:1.6">${(LD.sai_khi || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
     root.innerHTML = `
       <div class="pthead"><div><span class="sym" style="text-decoration:none;cursor:default">Toàn cảnh thị trường</span>
         <div class="muted" style="font-size:12px">NGUYỄN SƠN INVEST · cập nhật ${esc((T.ngay || '').split('-').reverse().join('/'))} · số liệu sau phiên</div></div>
         <a href="#" id="tcpt">Xem phân tích 150 mã →</a></div>
-      <div class="card" style="margin-bottom:6px"><div class="pth">Đọc nhanh</div>
+      ${ldTop}
+      <div class="card" style="margin-bottom:6px"><div class="pth">Đọc nhanh${LD ? ' — số liệu' : ''}</div>
         <ul style="margin:0;padding-left:18px;line-height:1.7;font-size:14px">${doc.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-      ${muc(1, 'Nhiệt độ thị trường', 'đèn NSI · VN-Index', tcDen())}
-      ${muc(2, 'Định giá', 'rổ 150 mã thanh khoản lớn nhất', tcDinhGia(T.dinh_gia))}
-      ${muc(3, 'Lãi suất và vĩ mô', 'Việt Nam · quốc tế', tcViMo(T.vi_mo))}
-      ${muc(4, 'Dòng tiền khối ngoại', 'toàn sàn HOSE + HNX', tcKhoiNgoai(T.khoi_ngoai))}
+      ${muc(1, 'Nhiệt độ thị trường', 'đèn NSI · VN-Index', tcDen(), 'nhiet_do')}
+      ${muc(2, 'Định giá', 'rổ 150 mã thanh khoản lớn nhất', tcDinhGia(T.dinh_gia), 'dinh_gia')}
+      ${muc(3, 'Lãi suất và vĩ mô', 'Việt Nam · quốc tế', tcViMo(T.vi_mo), 'vi_mo')}
+      ${muc(4, 'Dòng tiền khối ngoại', 'toàn sàn HOSE + HNX', tcKhoiNgoai(T.khoi_ngoai), 'khoi_ngoai')}
       ${muc(5, 'Bức tranh 150 báo cáo phân tích', 'bấm vào mã để xem báo cáo', tcBucTranh(T.buc_tranh))}
-      ${muc(6, 'Hàng hóa và ngành', 'giá thế giới tác động tới mã nào', tcHangHoa(T.vi_mo))}
-      <div class="ptnote" style="margin-top:16px">Trang tổng hợp số liệu, không phải lời khuyên mua bán. Đèn thị trường và định giá do bộ máy NSI tính; lãi suất, tỷ giá, hàng hóa ghi rõ nguồn từng dòng. Mọi câu "đọc nhanh" sinh từ số theo luật cố định, không dự báo.</div>`;
+      ${muc(6, 'Hàng hóa và ngành', 'giá thế giới tác động tới mã nào', tcHangHoa(T.vi_mo), 'nganh')}
+      ${ldEnd}
+      <div class="ptnote" style="margin-top:16px">Trang tổng hợp số liệu, không phải lời khuyên mua bán. Đèn thị trường và định giá do bộ máy NSI tính; lãi suất, tỷ giá, hàng hóa ghi rõ nguồn từng dòng. Mọi câu "đọc nhanh" sinh từ số theo luật cố định, không dự báo.${LD ? ` Phần "Nhận định" do AI (Claude) viết mỗi ngày theo khung cố định của NSI từ chính số liệu trên trang${LD.viet_luc ? ', lúc ' + esc(LD.viet_luc.slice(11, 16) + ' ' + LD.viet_luc.slice(0, 10).split('-').reverse().join('/')) : ''}.` : ''}</div>`;
     const a = document.getElementById('tcpt'); if (a) a.onclick = e => { e.preventDefault(); moPhanTich(null); };
   }).catch(e => {
     root.innerHTML = `<div class="card"><b>Chưa tải được toàn cảnh.</b><div class="muted">Trang này cần mở trên web. Lỗi: ${esc(String(e))}</div></div>`;
