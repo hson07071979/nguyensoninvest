@@ -9222,9 +9222,13 @@ function ptGiaNay(r, m) {
           ngay: m.gia ? (_ptIdx && _ptIdx.ngay) : r.ngay_gia};
 }
 
+const ptKdg = l => `<div class="card" style="padding:14px 16px"><div class="pth">Vì sao chưa gắn giá trị hợp lý</div>
+  <p style="margin:6px 0 0">${ptGl((x => x.charAt(0).toUpperCase() + x.slice(1))(String(l).replace(/^Không định giá:\s*/, '')))}</p>
+  <p class="ptnote" style="margin-top:8px">Các kịch bản và phép thử trong phần chi tiết vẫn được giữ để tham khảo, nhưng không dùng để gắn nhãn hay mức giá.</p></div>`;
+
 function ptVeKhoi(r, m, idx) {
   const K = r.kh, G = ptGiaNay(r, m), gia = G.gia, tn = G.cs / gia - 1;
-  const nh = ptNhan(tn, r.dinh_gia.khong_dinh_gia);
+  const kdg = r.dinh_gia.khong_dinh_gia, nh = ptNhan(tn, kdg);
   const xn = K.trang_thai === 'da_xac_nhan' ? `<div class="ptxn"><b class="t">✓ ĐÃ XÁC NHẬN</b>
       <span>Giá mua tham khảo <b>${esc(K.gia_mua)}</b></span><span>Cắt lỗ: ${esc(K.cat_lo)}</span>
       <span class="muted" style="font-size:12px">Đã qua đối chiếu số liệu và kiểm tra kịch bản xấu. Đây là tham khảo, không phải lệnh.</span></div>` : '';
@@ -9239,17 +9243,18 @@ function ptVeKhoi(r, m, idx) {
   <div class="meta">Cập nhật ${ptNgay(K.cap_nhat)} · số liệu ${esc(K.ky_so_lieu)} · giá ${ptNgay(G.ngay)}${G.hs !== 1 ? ' · giá trị đã chia theo số cổ phiếu mới' : ''}</div>
   <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:6px">
     <div class="td" style="flex:1 1 420px">${esc(K.tieu_de)}</div>
-    <div class="hr">${ptPill(nh, true)}<div class="meta" style="margin-top:4px">Giá ${ptNg(gia)} · Giá trị hợp lý ${ptNg(G.cs)} <b class="${tn >= 0 ? 'pos' : 'neg'}">${ptPc(tn)}</b></div></div>
+    <div class="hr">${ptPill(nh, true)}<div class="meta" style="margin-top:4px">Giá ${ptNg(gia)}${kdg ? '' : ` · Giá trị hợp lý ${ptNg(G.cs)} <b class="${tn >= 0 ? 'pos' : 'neg'}">${ptPc(tn)}</b>`}</div></div>
   </div>
   <p class="mc">${ptGl(K.mot_cau)}</p>
   ${xn}
+  ${kdg ? ptKdg(kdg) : `
   <div class="card" style="padding:14px 16px 12px">
     <div class="pth" style="margin-bottom:2px">Giá hôm nay so với ba kịch bản <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· rê chuột hoặc chạm vào từng mốc để xem giả định</span></div>
     <div class="ptgg" id="ptgg"></div>
     <div class="ptsum">${[['Xấu', G.xau, 'var(--critical)'], ['Cơ sở', G.cs, 'var(--accent)'], ['Tốt', G.tot, 'var(--good)']].map(([t, v, c]) => `<span><span style="color:${c};font-weight:700">${t}</span><b>${ptNg(v)}</b><span class="${v >= gia ? 'pos' : 'neg'}">${ptPc(v / gia - 1, 0)}</span></span>`).join('')}</div>
     <div class="ptleg"><span><i style="background:var(--text-muted);opacity:.5"></i>vùng giá 52 tuần</span>${K.ct.ctck && K.ct.ctck.ds && K.ct.ctck.ds.length > 1 ? '<span><i style="background:var(--s7);opacity:.6"></i>giá mục tiêu các CTCK</span>' : ''}<span><i style="border:2px dashed var(--accent);height:0;width:10px"></i>giá trị theo thanh trượt</span></div>
     ${ptTruotHtml(K.truot)}
-  </div>
+  </div>`}
   <div class="ptaf" id="ptaf">${af}</div>
   ${muc}
   <button class="ptmo" id="ptmo" aria-expanded="false">Xem phân tích chi tiết <span>▾</span></button>
@@ -9310,17 +9315,20 @@ function ptGanKhoi(root, r, m) {
      <div class="tip">Giá đóng cửa ${ptNgay(G.ngay)}.${m.cao52 ? `<br>52 tuần: ${ptNg(m.thap52)} – ${ptNg(m.cao52)}` : ''}</div></div>`;
   if (catLo) h += `<div class="mk tren ctx" tabindex="0" style="left:${px(catLo)}%"><div class="l" style="color:var(--critical)">Cắt lỗ ${ptNg(catLo)}</div><div class="d" style="width:2px;height:16px;border-radius:0;background:var(--critical);border:0;box-shadow:none"></div><div class="tip">${esc(K.cat_lo)}</div></div>`;
   h += `<div class="mk tt" id="ptTmk" style="left:0;top:52px;display:none"><div class="d"></div></div>`;
-  const gg = root.querySelector('#ptgg'); gg.innerHTML = h;
+  const gg = root.querySelector('#ptgg');
+  if (gg) {
+  gg.innerHTML = h;
   // nhãn kịch bản sát nhau thì đẩy nhãn sau xuống hàng dưới (không chồng chữ)
   const w = gg.getBoundingClientRect().width || 600, can = 96 / w * 100;
   let truoc = -1e9, lech = false;
   [...gg.querySelectorAll('.mk.duoi')].map(e => [parseFloat(e.style.left), e]).sort((a, b) => a[0] - b[0]).forEach(([l, e]) => {
     if (l - truoc < can && !lech) { e.classList.add('lo2'); lech = true; gg.classList.add('co2'); } else { lech = false; truoc = l; }
   });
+  }
 
   // ---- thanh trượt ----
   const t = K.truot;
-  if (t) {
+  if (t && root.querySelector('#ptT1')) {
     const i1 = root.querySelector('#ptT1'), i2 = root.querySelector('#ptT2');
     const f1 = t.loai === 'gordon' ? v => ptF1(v, 1) + '%' : v => ptF0(v) + ' tỷ';
     const f2 = t.loai === 'pe' ? v => ptF1(v, 1) + ' lần' : t.loai === 'pb' ? v => ptF1(v, 2) + ' lần' : v => ptF1(v, 1) + '%';
