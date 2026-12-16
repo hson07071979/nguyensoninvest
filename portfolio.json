@@ -4,9 +4,9 @@
  "nav_source": "portfolio.json",
  "nav0": 1000000000.0,
  "cash": 699032922.5,
- "nav": 1025912922,
- "session_done": "2026-12-14",
- "updated": "2026-12-15T08:00:50",
+ "nav": 1048232922,
+ "session_done": "2026-12-15",
+ "updated": "2026-12-16T07:58:49",
  "open": [
   {
    "book_id": "LIVE_PAPER",
@@ -20,12 +20,12 @@
    "cost_px": 20831.2,
    "sh": 14400,
    "cost": 299969280,
-   "peak": 0.08971158646645416,
+   "peak": 0.1641192058066745,
    "b10": 0,
    "b20": 0,
    "part": false,
    "pyr": true,
-   "held": 2,
+   "held": 3,
    "light": "DO",
    "score": null,
    "ordimb": null,
@@ -38,9 +38,9 @@
    "prod_config_hash": "5868cf6053f0",
    "size_theo": 30.0,
    "size_reasons": [],
-   "last": 22.7,
-   "last_day": "2026-12-14",
-   "pnl": 8.7,
+   "last": 24.25,
+   "last_day": "2026-12-15",
+   "pnl": 16.12,
    "x0": {
     "date": "2026-12-10",
     "pos_pct": 29.96,
@@ -48,24 +48,23 @@
     "total_pct": 38.31,
     "nav": 999644422
    },
-   "peak_gain": 8.97,
-   "gain": 8.97,
+   "peak_gain": 16.41,
+   "gain": 16.41,
    "profit_lock_active": true,
-   "profit_floor": 2.0,
-   "profit_trigger": 8.0,
-   "sellable": false,
+   "profit_floor": 8.0,
+   "profit_trigger": 15.0,
+   "sellable": true,
    "exit_reason": null,
    "pending_exit": null,
    "exit_phan": 1.0,
-   "action": "GIỮ — khoá lãi đang bật: đỉnh +9,0%, sàn bảo vệ +2% (hiện +9,0%)",
-   "earliest_sell": "T+3",
-   "last_adj": 22.7,
-   "last_val": 22700.0,
+   "action": "GIỮ — khoá lãi đang bật: đỉnh +16,4%, sàn bảo vệ +8% (hiện +16,4%)",
+   "earliest_sell": "2026-12-15",
+   "last_adj": 24.25,
+   "last_val": 24250.0,
    "k_adj": 1.0,
-   "last_done": "2026-12-14",
+   "last_done": "2026-12-15",
    "cost_basis": "cost_px = gia khop x (1 + phi mua); gain = AdjClose / (cost_px x k_adj) - 1",
    "tail_adj": [
-    17800.0,
     17500.0,
     18450.0,
     18000.0,
@@ -94,7 +93,8 @@
     19450.0,
     20800.0,
     22250.0,
-    22700.0
+    22700.0,
+    24250.0
    ]
   }
  ],
@@ -585,9 +585,9 @@
   "sector_cap_ok": true,
   "pyr_sector_over": [],
   "now": {
-   "max_pos_pct": 31.86,
-   "max_sector_pct": 31.86,
-   "total_pct": 31.86
+   "max_pos_pct": 33.31,
+   "max_sector_pct": 33.31,
+   "total_pct": 33.31
   },
   "pnl_reconcile_ok": true,
   "ok": true
@@ -596,7 +596,7 @@
   "n_open": 1,
   "n_closed": 9,
   "winrate": 33.3,
-  "total_return": 2.59,
+  "total_return": 4.82,
   "best": 4.58,
   "worst": -6.19,
   "since": "2026-09-14"
