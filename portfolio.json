@@ -4,9 +4,9 @@
  "nav_source": "portfolio.json",
  "nav0": 1000000000.0,
  "cash": 699032922.5,
- "nav": 1048232922,
- "session_done": "2026-12-15",
- "updated": "2026-12-16T07:58:49",
+ "nav": 1040312922,
+ "session_done": "2026-12-16",
+ "updated": "2026-12-16T21:29:09",
  "open": [
   {
    "book_id": "LIVE_PAPER",
@@ -25,7 +25,7 @@
    "b20": 0,
    "part": false,
    "pyr": true,
-   "held": 3,
+   "held": 4,
    "light": "DO",
    "score": null,
    "ordimb": null,
@@ -38,9 +38,9 @@
    "prod_config_hash": "5868cf6053f0",
    "size_theo": 30.0,
    "size_reasons": [],
-   "last": 24.25,
-   "last_day": "2026-12-15",
-   "pnl": 16.12,
+   "last": 23.7,
+   "last_day": "2026-12-16",
+   "pnl": 13.49,
    "x0": {
     "date": "2026-12-10",
     "pos_pct": 29.96,
@@ -49,7 +49,7 @@
     "nav": 999644422
    },
    "peak_gain": 16.41,
-   "gain": 16.41,
+   "gain": 13.77,
    "profit_lock_active": true,
    "profit_floor": 8.0,
    "profit_trigger": 15.0,
@@ -57,15 +57,14 @@
    "exit_reason": null,
    "pending_exit": null,
    "exit_phan": 1.0,
-   "action": "GIỮ — khoá lãi đang bật: đỉnh +16,4%, sàn bảo vệ +8% (hiện +16,4%)",
+   "action": "GIỮ — khoá lãi đang bật: đỉnh +16,4%, sàn bảo vệ +8% (hiện +13,8%)",
    "earliest_sell": "2026-12-15",
-   "last_adj": 24.25,
-   "last_val": 24250.0,
+   "last_adj": 23.7,
+   "last_val": 23700.0,
    "k_adj": 1.0,
-   "last_done": "2026-12-15",
+   "last_done": "2026-12-16",
    "cost_basis": "cost_px = gia khop x (1 + phi mua); gain = AdjClose / (cost_px x k_adj) - 1",
    "tail_adj": [
-    17500.0,
     18450.0,
     18000.0,
     17600.0,
@@ -94,7 +93,8 @@
     20800.0,
     22250.0,
     22700.0,
-    24250.0
+    24250.0,
+    23700.0
    ]
   }
  ],
@@ -585,9 +585,9 @@
   "sector_cap_ok": true,
   "pyr_sector_over": [],
   "now": {
-   "max_pos_pct": 33.31,
-   "max_sector_pct": 33.31,
-   "total_pct": 33.31
+   "max_pos_pct": 32.81,
+   "max_sector_pct": 32.81,
+   "total_pct": 32.81
   },
   "pnl_reconcile_ok": true,
   "ok": true
@@ -596,7 +596,7 @@
   "n_open": 1,
   "n_closed": 9,
   "winrate": 33.3,
-  "total_return": 4.82,
+  "total_return": 4.03,
   "best": 4.58,
   "worst": -6.19,
   "since": "2026-09-14"
