@@ -91,7 +91,7 @@ def dong_vps(x, ngay):
 
 
 def _tai():
-    ma, out = _ma_can(), {}
+    ma, out, loi = _ma_can(), {}, None
     for k in range(0, len(ma), 50):
         for a in range(2):
             try:
@@ -101,7 +101,8 @@ def _tai():
                     if y:
                         out[y[0]] = y[1]
                 break
-            except Exception:
+            except Exception as e:
+                loi = f'{type(e).__name__}: {str(e)[:80]}'
                 time.sleep(1)
         if k == 100 and not out:
             break                       # ba lô đầu đều rỗng: Vietcap cũng hỏng
@@ -123,7 +124,7 @@ def _tai():
     lich = [d for d, _, _ in vni_chuoi() or []]
     for r in out.values():
         r['_prev'] = max((d for d in lich if d < r['Date'][:10]), default=None)
-    print(f'bảng giá dự phòng: Vietcap {n_vc} + VPS {len(out) - n_vc} / {len(ma)} mã')
+    print(f'bảng giá dự phòng: Vietcap {n_vc} + VPS {len(out) - n_vc} / {len(ma)} mã' + (f' · lỗi: {loi}' if loi else ''))
     _S['nguon'] = f'Vietcap {n_vc} mã' + (f' + VPS {len(out) - n_vc} mã' if len(out) > n_vc else '')
     return out
 
@@ -155,8 +156,8 @@ def vni_chuoi():
             x = [(dt.datetime.fromtimestamp(t, dt.timezone.utc).date().isoformat(), float(c), float(v)) for t, c, v in zip(j['t'], j['c'], j['v']) if c]
             if x:
                 return x
-        except Exception:
-            pass
+        except Exception as e:
+            print('VN-Index dự phòng', u.split('/')[2], type(e).__name__)
     return None
 
 
