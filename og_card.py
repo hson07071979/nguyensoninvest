@@ -70,7 +70,7 @@ for lab, val, col, sub in K:
     x += 278
 
 d.line([(72,470),(1128,470)], fill=LINE)
-d.text((72,496), ('Hiệu suất từ '+CK['tu'][:4]+' đến nay' if CK else 'Backtest từng phiên từ 02/01/2019')+' · TOP '+str((D.get('cfg_prod') or {}).get('top_n') or D['universe_n'])
+d.text((72,496), ('Backtest từ '+CK['tu'][:4]+' đến nay' if CK else 'Backtest từng phiên từ 02/01/2019')+' · TOP '+str((D.get('cfg_prod') or {}).get('top_n') or D['universe_n'])
        +' mã · phí 0,15% mua / 0,25% bán', font=F(0,20), fill=TX2)
 d.text((72,528), 'Số liệu phiên '+'/'.join(reversed(D['asof'].split('-')))
        +' · dữ liệu FireAnt + Vietcap IQ', font=F(0,19), fill=TX3)
