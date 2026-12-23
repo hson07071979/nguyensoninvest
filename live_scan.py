@@ -23,7 +23,7 @@ import requests
 
 import math
 import signal_spec as SP
-import nguon_live as NL   # 24/12/2026: FireAnt chết / thiếu mã -> Vietcap, VPS; DNSE chết -> VNDIRECT, VPS
+import nguon_live as ND   # 24/12/2026: FireAnt chết / thiếu mã -> Vietcap, VPS; DNSE chết -> VNDIRECT, VPS
 from signal_spec import ordimb_of
 
 # Duoi muc nay la DU LIEU THIEU, khong phai 'khong co tin hieu'.
@@ -113,8 +113,8 @@ def latest_row(sym, frm, to):
     hom nay khong co phien nao ca. Hoi mot khoang vai ngay roi lay dong moi nhat thi
     luc nao cung co so de hien, va co `session` de biet do la phien nao.
     """
-    if NL.fireant_chet():
-        return NL.dong(sym, frm, to)
+    if ND.fireant_chet():
+        return ND.dong(sym, frm, to)
     for a in range(3):
         try:
             r = requests.get(BASE + '/Companies/HistoricalQuotes',
@@ -132,7 +132,7 @@ def latest_row(sym, frm, to):
                 return row
         except Exception:
             time.sleep(1.2 * (a + 1))
-    return NL.dong(sym, frm, to)
+    return ND.dong(sym, frm, to)
 
 
 
@@ -144,8 +144,8 @@ def phien_row(sym, ses):
     """Dong du lieu cua DUNG phien `ses` (FireAnt HistoricalQuotes, cung nguon voi
     bo may). Tra ve dict; None = ma KHONG co dong cho phien nay (bo may cung se de
     NaN); KHONG_RO = tai hong -> cat ngang thieu, khong bao gio doan."""
-    if NL.fireant_chet():
-        return NL.dong(sym, ses, ses) or KHONG_RO      # bang gia khong noi duoc 'ma nay khong co phien' -> KHONG_RO, khong doan None
+    if ND.fireant_chet():
+        return ND.dong(sym, ses, ses) or (None if ND.khong_co_phien(sym, ses) else KHONG_RO)
     for a in range(3):
         try:
             r = requests.get(BASE + '/Companies/HistoricalQuotes',
@@ -160,7 +160,7 @@ def phien_row(sym, ses):
         except Exception:
             pass
         time.sleep(1.2 * (a + 1))
-    return NL.dong(sym, ses, ses) or KHONG_RO
+    return ND.dong(sym, ses, ses) or KHONG_RO
 
 
 def cat_ngang(U, ses, fresh, rows, syms, CF):
@@ -1310,8 +1310,8 @@ def loai_so_tay():
 
 def quotes_snapshot(syms, chunk=40):
     """FireAnt Markets/Quotes, nhieu ma mot lan goi. Tra ve {sym: row}."""
-    if NL.fireant_chet():
-        return {s: r for s in syms for r in [NL.dong(s)] if r}
+    if ND.fireant_chet():
+        return {s: r for s in syms for r in [ND.dong(s)] if r}
     out = {}
     for k in range(0, len(syms), chunk):
         part = syms[k:k + chunk]
@@ -1451,7 +1451,7 @@ def den_tam_tinh(T, ses, frac, rows=None, phien_mo=False):
             print('DNSE 5 phut loi:', type(e).__name__); tp = None
         nguon_vni = 'DNSE 5 phut'
         if not tp and not bars:      # DNSE chet han (khong phai 'chua co nen') -> nguon khac, KL quy ve thang DNSE
-            tp, nguon_vni = NL.vni(ses, st.get('session'), st.get('vv_prev')), 'VNDIRECT/VPS (DNSE hong)'
+            tp, nguon_vni = ND.vni(ses, st.get('session'), st.get('vv_prev')), 'VNDIRECT/VPS (DNSE hong)'
         if not tp:
             return None, 'DNSE chua co nen VN-Index hom nay (ca 1D lan 5 phut), nguon du phong cung khong co'
         c_, v_ = tp
@@ -1917,7 +1917,7 @@ def main():
                   coverage=round(cov, 3), missing=sorted(set(loi) | set(stale))[:200],
                   stale=stale[:50], price_coverage=round(cov, 3),
                   ordimb_coverage=round(oi_cov, 3), freshness=ses,
-                  source=NL.mo_ta() or 'FireAnt HistoricalQuotes (+ Markets/Quotes cho dong tien)',
+                  source=ND.mo_ta() or 'FireAnt HistoricalQuotes (+ Markets/Quotes cho dong tien)',
                   ordimb_filled_from_quotes=obs_extra['filled_from_quotes'],
                   spec_ok=spec_ok, spec_for_session=spec_for_session,
                   # cat ngang phien cho RS / Momentum / TOP-N (SPEC v3)

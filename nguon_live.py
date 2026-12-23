@@ -63,11 +63,14 @@ def _f(x):
 
 
 def dong_vietcap(x):
-    """Một mã của symbols/getList -> dòng khuôn HistoricalQuotes; None nếu chưa khớp lệnh."""
+    """Một mã của symbols/getList -> dòng khuôn HistoricalQuotes. Chưa khớp lệnh nào: giá = tham chiếu, khối lượng 0 —
+    đúng như FireAnt ghi (đo 24/12/2026: 413 mã không khớp, 412 mã FireAnt có dòng kiểu này)."""
     L, M = x.get('listingInfo') or {}, x.get('matchPrice') or {}
     s, d, c, b, v = L.get('symbol'), str(L.get('tradingDate') or '')[:10], _f(M.get('matchPrice')), _f(L.get('refPrice')), _f(M.get('accumulatedVolume'))
-    if not s or len(d) != 10 or not c or not b or not v:
+    if not s or len(d) != 10 or not b:
         return None
+    if not c or not v:
+        c, v, M = b, 0.0, {}
     ave = _f(M.get('avgMatchPrice')) or c
     o, h, l = (_f(M.get(k)) or c for k in ('openPrice', 'highest', 'lowest'))
     sh = _f(L.get('listedShare'))
@@ -116,6 +119,10 @@ def _tai():
                         out.setdefault(y[0], y[1])
             except Exception:
                 pass
+    # phiên liền trước: bộ quét đối chiếu với ngày của đặc tả đêm qua, thiếu là coi như không biết và không báo MUA
+    lich = [d for d, _, _ in vni_chuoi() or []]
+    for r in out.values():
+        r['_prev'] = max((d for d in lich if d < r['Date'][:10]), default=None)
     print(f'bảng giá dự phòng: Vietcap {n_vc} + VPS {len(out) - n_vc} / {len(ma)} mã')
     _S['nguon'] = f'Vietcap {n_vc} mã' + (f' + VPS {len(out) - n_vc} mã' if len(out) > n_vc else '')
     return out
@@ -131,6 +138,12 @@ def dong(sym, tu=None, den=None):
                 print('!! bảng giá dự phòng lỗi:', type(e).__name__, e); _S['bang'] = {}
     r = _S['bang'].get(sym)
     return dict(r) if r and (not tu or r['Date'][:10] >= tu) and (not den or r['Date'][:10] <= den) else None
+
+
+def khong_co_phien(sym, ses):
+    """True khi bảng giá nói rõ mã đã ngừng giao dịch (ngày giao dịch cuối cách phiên > 5 ngày) — khác với "không biết"."""
+    r = dong(sym)
+    return bool(r) and (dt.date.fromisoformat(ses) - dt.date.fromisoformat(r['Date'][:10])).days > 5
 
 
 def vni_chuoi():

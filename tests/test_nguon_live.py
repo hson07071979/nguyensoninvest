@@ -26,8 +26,11 @@ class T(unittest.TestCase):
             self.assertAlmostEqual(p[k], r[k], places=3)
         self.assertNotIn('BuyCount', r)          # không có số lệnh đặt thì không bịa
 
-    def test_chua_khop_lenh_thi_khong_co_dong(self):
-        self.assertIsNone(NL.dong_vietcap(dict(VCI, matchPrice=dict(VCI['matchPrice'], accumulatedVolume=0))))
+    def test_chua_khop_lenh(self):
+        # như FireAnt: giá = tham chiếu, khối lượng 0
+        r = NL.dong_vietcap(dict(VCI, matchPrice=dict(VCI['matchPrice'], accumulatedVolume=0, matchPrice=0)))[1]
+        self.assertEqual((r['PriceClose'], r['PriceHigh'], r['Volume'], r['TotalValue']), (19250, 19250, 0, 0))
+        self.assertIsNone(NL.dong_vietcap(dict(VCI, listingInfo=dict(VCI['listingInfo'], refPrice=0))))
         self.assertIsNone(NL.dong_vps(dict(VPS, lastPrice=0), '2026-12-23'))
 
     def test_fireant_chet_bo_quet_van_co_gia(self):
@@ -38,6 +41,7 @@ class T(unittest.TestCase):
         self.assertIs(LS.phien_row('ZZZ', '2026-12-23'), LS.KHONG_RO)
         self.assertEqual(set(LS.quotes_snapshot(['HPG', 'ZZZ'])), {'HPG'})
         self.assertIn('KHÔNG TRẢ LỜI', NL.mo_ta())
+        self.assertIsNone(LS.phien_row('HPG', '2027-01-04'))              # ngừng giao dịch lâu ngày: biết chắc không có dòng
 
     def test_vni_quy_ve_thang_dnse(self):
         NL.vni_chuoi = lambda: [('2026-12-22', 1619.59, 462e6), ('2026-12-23', 1605.59, 360e6)]
