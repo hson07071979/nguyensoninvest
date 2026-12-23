@@ -35,8 +35,14 @@ jobs:
           mo = False
           try:
               to = int(time.time())
-              u = f'https://api.dnse.com.vn/chart-api/v2/ohlcs/index?symbol=VNINDEX&resolution=1D&from={to-5*86400}&to={to}'
-              j = json.load(urllib.request.urlopen(u, timeout=30))
+              j = {}
+              for u in (f'https://api.dnse.com.vn/chart-api/v2/ohlcs/index?symbol=VNINDEX&resolution=1D&from={to-5*86400}&to={to}',
+                        f'https://dchart-api.vndirect.com.vn/dchart/history?resolution=D&symbol=VNINDEX&from={to-5*86400}&to={to}'):
+                  try:
+                      j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30))
+                      if j.get('t'): break
+                  except Exception as e:
+                      print('VN-Index loi', type(e).__name__)
               mo = any(dt.datetime.utcfromtimestamp(t).date().isoformat() == today for t in j.get('t', []))
           except Exception as e:
               print('DNSE loi', e); mo = now.weekday() < 5
