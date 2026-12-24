@@ -4187,7 +4187,7 @@ function pageNotebook(root){
   // mở lại mã đã xem lần trước; khách mới thì để trống + dải mã bấm nhanh (24/12/2026: trước đây tự hiện BID, một mã khách không hỏi)
   let init = null;
   try { init = localStorage.getItem('nsi_lk'); } catch(e){}
-  if (init && L[init] && !hep()) { inp.value = init; show(init); }
+  if (init && L[init] && !hep()) setTimeout(() => { if (inp.value.trim()) return; inp.value = init; show(init); }, 0);
   inp.addEventListener('input', () => { if (!inp.value.trim()) { out.innerHTML = ''; thanh.classList.remove('coma'); } });
 })();
 /* ============================================================================
