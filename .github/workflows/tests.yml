@@ -16,3 +16,5 @@ jobs:
         run: python -m compileall -q live_scan.py nguon_live.py portfolio.py exit_rules.py signal_spec.py allocator.py hard_bao.py
       - name: Test (sổ ghi tiến, cổng live, khoá lãi S1)
         run: python -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Chuông bán + chuông canh Cloudflare (GitHub sập, VPS chết, bộ quét im)
+        run: node tests/test_chuong_ban.mjs
