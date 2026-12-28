@@ -640,7 +640,7 @@ svg text{font-family:inherit;font-variant-numeric:tabular-nums}
 .kpi .lab,th{letter-spacing:.05em}
 th:hover{color:var(--text-primary)}
 nav.tabs button:focus-visible,.seg button:focus-visible,.themebtn:focus-visible,.btn:focus-visible,
-summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+summary:focus-visible,a:focus-visible,.malink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 nav.tabs button,.seg button,.themebtn{transition:background .12s,color .12s}
 
 /* ---- đầu trang 701–1279px (laptop nhỏ, tablet ngang): trước đây menu xuống 2–3 hàng,
@@ -3497,7 +3497,7 @@ function veDauCT(time) {
     ${p == null ? '' : `<span style="color:${m}">${p >= 0 ? '+' : ''}${dec(p, 2)}%</span>`}
     <span class="ohd">${b.time.split('-').reverse().join('/')}</span>
     <span class="ohvol"><span class="ohk">KL</span><span>${tr(b.value)}</span>
-    <span class="ohk" style="color:${CT.M ? CT.M.s4 : ''}">TB KL 20</span><span>${tb ? tr(tb) : '—'}</span>
+    <span class="ohk"><i style="display:inline-block;width:10px;height:2px;margin-right:4px;vertical-align:middle;background:${CT.M ? CT.M.s4 : ''}"></i>TB KL 20</span><span>${tb ? tr(tb) : '—'}</span>
     ${tl == null ? '' : `<span class="${tl >= 100 ? 'pos' : 'muted'}">${tl.toFixed(0)}%</span>`}
     <span class="ohk">GTGD≈</span><span>${gt >= 1 ? dec(gt, 1) : dec(gt, 2)} tỷ</span></span>`;
 }
@@ -9341,7 +9341,7 @@ let _ptMa = null, _ptIdx = null;
 const _ptCache = {};
 const PT_NHAN = {
   TICH_CUC: ['TÍCH CỰC', 'var(--good)'], QUAN_SAT: ['QUAN SÁT', 'var(--warn)'], TIEU_CUC: ['TIÊU CỰC', 'var(--critical)'],
-  KHONG_DG: ['KHÔNG ĐỊNH GIÁ', 'var(--text-muted)'],
+  KHONG_DG: ['KHÔNG ĐỊNH GIÁ', 'var(--text-muted)'], XEM_LAI: ['ĐANG XEM LẠI', 'var(--warn)'],
 };
 const ptF0 = x => x == null || !isFinite(x) ? '—' : Math.round(x).toLocaleString('vi-VN');
 const ptF1 = (x, n = 1) => x == null || !isFinite(x) ? '—' : (+x).toLocaleString('vi-VN', {minimumFractionDigits: n, maximumFractionDigits: n});
@@ -9495,7 +9495,7 @@ const PT_GL = [   // [chữ hiện trên trang, giải nghĩa ngắn]
   ['P/B', 'Giá cổ phiếu chia cho giá trị sổ sách (tài sản trừ nợ) mỗi cổ phiếu. Dưới 1 = thị trường trả thấp hơn sổ sách.'],
   ['ROE', 'Lãi trên vốn chủ sở hữu: mỗi 100 đồng vốn của cổ đông làm ra bao nhiêu đồng lãi mỗi năm.'],
   ['CFO', 'Dòng tiền thuần từ hoạt động kinh doanh: tiền mặt thật sự thu về, khác với lãi trên sổ sách.'],
-  ['biên lãi gộp', 'Phần còn lại của doanh thu sau khi trừ giá vốn hàng bán, tính theo %.'],
+  ['biên lợi nhuận gộp', 'Phần còn lại của doanh thu sau khi trừ giá vốn hàng bán, tính theo %.'],
   ['biên gộp', 'Phần còn lại của doanh thu sau khi trừ giá vốn hàng bán, tính theo %.'],
   ['cổ đông thiểu số', 'Cổ đông khác cùng sở hữu công ty con. Phần lãi của họ bị trừ ra trước khi tính lãi cho cổ đông công ty mẹ.'],
   ['nợ xấu', 'Khoản vay trễ hạn trên 90 ngày (nhóm 3–5), khả năng thu hồi thấp.'],
@@ -9534,9 +9534,9 @@ function ptDam(h) {
   }).join('');
 }
 const PT_TONE = {tot: 'var(--good)', trung: 'var(--accent)', chu_y: 'var(--warn)', xau: 'var(--critical)'};
-const PT_HOI = {A: 'Số liệu có đáng tin không?', B: 'Công ty kiếm tiền thế nào?', C: 'Điều gì có thể đẩy giá lên, khi nào?',
-  D: 'Giá đang đắt hay rẻ?', E: 'Nếu mọi chuyện xấu đi?', F: 'Tóm lại'};
-const PT_NGAN = {A: 'Số liệu', B: 'Kinh doanh', C: 'Động lực', D: 'Định giá', E: 'Rủi ro', F: 'Kết luận'};
+const PT_HOI = {A: 'Kết quả kinh doanh và chất lượng lợi nhuận', B: 'Mô hình kinh doanh', C: 'Triển vọng và yếu tố thúc đẩy',
+  D: 'Định giá', E: 'Rủi ro và kịch bản xấu', F: 'Quan điểm đầu tư'};
+const PT_NGAN = {A: 'Kết quả', B: 'Kinh doanh', C: 'Triển vọng', D: 'Định giá', E: 'Rủi ro', F: 'Quan điểm'};
 const ptVnd = s => +String(s).replace(/\./g, '').replace(',', '.');
 const ptNgay = s => (s || '').split('-').reverse().join('/');
 
@@ -9602,8 +9602,10 @@ abbr.ptg:hover::after,abbr.ptg:focus::after{content:attr(data-g);position:absolu
 .ptmo:focus-visible{outline:2px solid var(--accent)}
 .ptct h3{font-size:15px;margin:22px 0 8px;display:flex;gap:8px;align-items:baseline}
 .ptct h3 .n{font-size:12px;color:var(--text-muted);font-weight:600}
+.ptmoi{padding:12px 16px;border-left:4px solid var(--warn);margin:10px 0}.ptmoi p{margin:6px 0 0;font-size:13.5px;line-height:1.55}
 .ptok{font-weight:800}.ptok.khop{color:var(--good)}.ptok.lech{color:var(--critical)}.ptok.chu_y{color:var(--warn)}
 .ptul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.6;color:var(--text-secondary)}
+.ptbear{min-width:0!important}.ptt.ptcat th{text-align:left}
 .ptbear td{vertical-align:top;text-align:left!important;white-space:normal!important;font-size:13.5px;line-height:1.5}
 .ptbear td:first-child{width:170px;font-weight:700;color:var(--text-primary)}
 @media (min-width:601px){.ptw{min-width:560px}}
@@ -9686,17 +9688,24 @@ async function ptKhoi(sym, root) {
   if (!m) return;                                        // ngoài rổ 150: không hiện gì
   const dau = `<h2>Phân tích chuyên sâu <span class="meta" style="font-weight:400">· rổ ${idx.so_ma} mã thanh khoản lớn nhất</span></h2>`;
   if (!m.kh) {
-    root.innerHTML = `<div class="ptk">${dau}<div class="card"><b>${esc(sym)} đang được cập nhật phân tích theo khung mới.</b>
+    root.innerHTML = `<div class="ptk khong-dich">${dau}<div class="card"><b>${esc(sym)} đang được cập nhật phân tích.</b>
       <div class="muted" style="font-size:13px;margin-top:4px">Mỗi mã được đối chiếu lại số liệu với báo cáo tài chính, công ty chứng khoán và tin tức trước khi đăng. Bảng số liệu quý phía trên vẫn cập nhật hằng ngày.</div></div></div>`;
     return;
   }
   let r;
   try { r = await ptLay(`phan_tich/${encodeURIComponent(sym)}.json`); } catch (e) { return; }
   if (root._sym !== sym || !r.kh) return;
-  root.innerHTML = `<div class="ptk">${dau}${ptVeKhoi(r, m, idx)}</div>`;
+  r = Object.assign(ptSach(r), {kh: r.kh});
+  root.innerHTML = `<div class="ptk khong-dich">${dau}${ptVeKhoi(r, m, idx)}</div>`;
   ptGanKhoi(root, r, m);
   if (_ptCuon) { _ptCuon = false; setTimeout(() => root.scrollIntoView({behavior: 'smooth', block: 'start'}), 60); }
 }
+
+/* 29/12/2026: người đọc gồm cả nhà tuyển dụng → chữ do máy dựng trong báo cáo (tên dòng, ghi chú) hiện theo thuật ngữ chuẩn, bỏ từ nội bộ. Chỉ đổi cách hiện. */
+const PT_SACH = [[/(?:LN|[Ll]ãi) cổ đông(?: công ty)?(?: mẹ)?(?! thiểu)/g, 'LNST công ty mẹ'], [/, kho facts NSI/g, ''], [/NSI tính từ/g, 'tính từ'], [/([.!?] )tính từ/g, '$1Tính từ'],
+  [/trước khi có mô hình/g, 'trước ngày lập dự phóng'], [/\bDT\b/g, 'doanh thu'], [/\bCTCK\b/g, 'công ty chứng khoán'], [/ ?\bNSI\b/g, '']];
+const ptSach = o => typeof o === 'string' ? PT_SACH.reduce((s, [a, b]) => s.replace(a, b), o) : Array.isArray(o) ? o.map(ptSach)
+  : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, ptSach(v)])) : o;
 
 function ptGiaNay(r, m) {
   const hs = m.he_so_cp && m.he_so_cp !== 1 ? m.he_so_cp : 1;   // chia tách sau ngày viết
@@ -9705,16 +9714,26 @@ function ptGiaNay(r, m) {
           ngay: m.gia ? (_ptIdx && _ptIdx.ngay) : r.ngay_gia};
 }
 
-const ptKdg = l => `<div class="card" style="padding:14px 16px"><div class="pth">Vì sao chưa gắn giá trị hợp lý</div>
+const ptKdg = l => `<div class="card" style="padding:14px 16px"><div class="pth">Vì sao chưa đưa ra giá trị hợp lý</div>
   <p style="margin:6px 0 0">${ptGl((x => x.charAt(0).toUpperCase() + x.slice(1))(String(l).replace(/^Không định giá:\s*/, '')))}</p>
-  <p class="ptnote" style="margin-top:8px">Các kịch bản và phép thử trong phần chi tiết vẫn được giữ để tham khảo, nhưng không dùng để gắn nhãn hay mức giá.</p></div>`;
+  <p class="ptnote" style="margin-top:8px">Các kịch bản và phép thử trong phần chi tiết vẫn được giữ để tham khảo, nhưng không dùng làm cơ sở đánh giá hay xác định giá trị hợp lý.</p></div>`;
+
+/* 29/12/2026: lời văn viết theo giá ngày viết, còn đánh giá và biểu đồ theo giá hôm nay → nói rõ chỗ lệch. */
+function ptMoi(r, m, G) {
+  const K = r.kh, g0 = (r.gia_tham_chieu || 0) * G.hs, d = g0 > 0 ? G.gia / g0 - 1 : 0, o = [];
+  if (!r.dinh_gia.khong_dinh_gia && (m.nhan === 'XEM_LAI' || K.xem_lai)) o.push(`<p><b>Đánh giá đang được xem lại.</b> ${K.xem_lai ? 'Thông tin mới công bố có thể làm thay đổi giá trị hợp lý trong bài.' : 'Giá cổ phiếu đã giảm từ 20% so với ngày phát hành; chênh lệch so với giá trị hợp lý tăng lên do giá giảm, chưa phản ánh thay đổi trong nền tảng doanh nghiệp.'} Các số liệu bên dưới giữ nguyên theo ngày phát hành để tham khảo.</p>`);
+  const kdg = r.dinh_gia.khong_dinh_gia, doi = !kdg && g0 > 0 && ptNhan(G.cs / g0 - 1, false) !== ptNhan(G.cs / G.gia - 1, false);   // giá lệch ít vẫn có thể đổi đánh giá
+  if (Math.abs(d) >= 0.05 || doi) o.push(`<p>Báo cáo lập theo giá <b>${ptNg(g0)}</b> ngày ${ptNgay(r.ngay_gia)}; giá nay <b>${ptNg(G.gia)}</b> (${ptPc(d, Math.abs(d) < 0.05 ? 1 : 0)}). Các tỷ lệ trong phần nội dung tính theo giá ngày phát hành; đánh giá và biểu đồ cập nhật theo giá hiện tại.</p>`);
+  for (const t of K.tin_moi || []) o.push(`<p><b>${ptNgay(t.ngay)}:</b> ${esc(t.noi_dung)} <span class="muted">→ ${esc(t.tac_dong)}</span> <a href="${escA(t.url)}" target="_blank" rel="noopener">${esc(t.nguon)}</a></p>`);
+  return o.length ? `<div class="card ptmoi"><div class="pth">Cập nhật sau ngày phát hành</div>${o.join('')}</div>` : '';
+}
 
 function ptVeKhoi(r, m, idx) {
   const K = r.kh, G = ptGiaNay(r, m), gia = G.gia, tn = G.cs / gia - 1;
-  const kdg = r.dinh_gia.khong_dinh_gia, nh = ptNhan(tn, kdg);
-  const xn = K.trang_thai === 'da_xac_nhan' ? `<div class="ptxn"><b class="t">✓ ĐÃ XÁC NHẬN</b>
-      <span>Giá mua tham khảo <b>${esc(K.gia_mua)}</b></span><span>Cắt lỗ: ${esc(K.cat_lo)}</span>
-      <span class="muted" style="font-size:12px">Đã qua đối chiếu số liệu và kiểm tra kịch bản xấu. Đây là tham khảo, không phải lệnh.</span></div>` : '';
+  const kdg = r.dinh_gia.khong_dinh_gia, nh = !kdg && (m.nhan === 'XEM_LAI' || K.xem_lai) ? 'XEM_LAI' : ptNhan(tn, kdg);
+  const xn = K.trang_thai === 'da_xac_nhan' ? `<div class="ptxn"><b class="t">VÙNG GIÁ THAM KHẢO</b>
+      <span>Giá tham khảo <b>${esc(K.gia_mua)}</b></span><span>Ngưỡng quản trị rủi ro: ${esc(K.cat_lo)}</span>
+      <span class="muted" style="font-size:12px">Dựa trên giá trị hợp lý và kịch bản xấu trong báo cáo; chỉ để tham khảo.</span></div>` : '';
   const af = 'ABCDEF'.split('').map(k => { const x = K.muc[k];
     return `<button data-m="${k}" style="--c:${PT_TONE[x.tone]}" title="${escA(PT_HOI[k] + ' — ' + x.tieu_de)}"><span class="k">${k} · ${PT_NGAN[k]}</span><span class="s">${esc(x.so)}</span><span class="n">${esc(x.nhan)}</span></button>`; }).join('');
   const muc = 'ABCDEF'.split('').map(k => { const x = K.muc[k];
@@ -9729,20 +9748,21 @@ function ptVeKhoi(r, m, idx) {
     <div class="hr">${ptPill(nh, true)}<div class="meta" style="margin-top:4px">Giá ${ptNg(gia)}${kdg ? '' : ` · Giá trị hợp lý ${ptNg(G.cs)} <b class="${tn >= 0 ? 'pos' : 'neg'}">${ptPc(tn)}</b>`}</div></div>
   </div>
   <p class="mc"><span class="mcl">Luận điểm chính</span>${ptGl(K.mot_cau)}</p>
+  ${ptMoi(r, m, G)}
   ${xn}
   ${kdg ? ptKdg(kdg) : `
   <div class="card" style="padding:14px 16px 12px">
     <div class="pth" style="margin-bottom:2px">Giá hôm nay so với ba kịch bản <span class="muted" style="text-transform:none;letter-spacing:0;font-weight:400">· rê chuột hoặc chạm vào từng mốc để xem giả định</span></div>
     <div class="ptgg" id="ptgg"></div>
     <div class="ptsum">${[['Xấu', G.xau, 'var(--critical)'], ['Cơ sở', G.cs, 'var(--accent)'], ['Tốt', G.tot, 'var(--good)']].map(([t, v, c]) => `<span><span style="color:${c};font-weight:700">${t}</span><b>${ptNg(v)}</b><span class="${v >= gia ? 'pos' : 'neg'}">${ptPc(v / gia - 1, 0)}</span></span>`).join('')}</div>
-    <div class="ptleg"><span><i style="background:var(--text-muted);opacity:.5"></i>vùng giá 52 tuần</span>${K.ct.ctck && K.ct.ctck.ds && K.ct.ctck.ds.length > 1 ? '<span><i style="background:var(--s7);opacity:.6"></i>giá mục tiêu các CTCK</span>' : ''}<span><i style="border:2px dashed var(--accent);height:0;width:10px"></i>giá trị theo thanh trượt</span></div>
+    <div class="ptleg"><span><i style="background:var(--text-muted);opacity:.5"></i>vùng giá 52 tuần</span>${K.ct.ctck && K.ct.ctck.ds && K.ct.ctck.ds.length > 1 ? '<span><i style="background:var(--s7);opacity:.6"></i>giá mục tiêu các công ty chứng khoán</span>' : ''}<span><i style="border:2px dashed var(--accent);height:0;width:10px"></i>giá trị theo thanh trượt</span></div>
     ${ptTruotHtml(K.truot)}
   </div>`}
   <div class="ptaf" id="ptaf">${af}</div>
   <div class="ptmlist">${muc}</div>
   <button class="ptmo" id="ptmo" aria-expanded="false">Xem phân tích chi tiết <span>▾</span></button>
   <div class="ptct" id="ptct" hidden></div>
-  <p class="ptnote" style="margin-top:14px">Phân tích của Nguyễn Sơn Invest dựa trên báo cáo tài chính, công bố của doanh nghiệp, tin tức và báo cáo công ty chứng khoán (chỉ để tham khảo). Nhãn tính lại mỗi ngày theo giá: TÍCH CỰC khi giá trị hợp lý cao hơn giá từ 15%, TIÊU CỰC khi thấp hơn giá trên 5%. Đây không phải lời mời mua bán.</p>`;
+  <p class="ptnote" style="margin-top:14px">Phân tích của Nguyễn Sơn Invest dựa trên báo cáo tài chính, công bố của doanh nghiệp, tin tức và báo cáo công ty chứng khoán (chỉ để tham khảo). Đánh giá được cập nhật hằng ngày theo giá: TÍCH CỰC khi giá trị hợp lý cao hơn giá từ 15%, TIÊU CỰC khi thấp hơn giá trên 5%. Trạng thái ĐANG XEM LẠI áp dụng khi có thông tin trọng yếu mới, hoặc khi giá giảm từ 20% làm thay đổi đánh giá. Nội dung chỉ nhằm cung cấp thông tin, không phải khuyến nghị mua bán.</p>`;
 }
 
 function ptTruotHtml(t) {
@@ -9752,10 +9772,10 @@ function ptTruotHtml(t) {
     return `<label>${ten}: <b id="${id}v">${f(a[2])}</b><input type="range" id="${id}" min="${mn}" max="${a[1]}" step="${buoc}" value="${a[2]}"></label>`; };
   let a = '', b = '';
   if (t.loai === 'pe') {
-    a = o('ptT1', 'Lãi cổ đông năm 2027', t.ln, t.buoc_ln || 100, v => ptF0(v) + ' tỷ');
+    a = o('ptT1', 'LNST công ty mẹ 2027', t.ln, t.buoc_ln || 100, v => ptF0(v) + ' tỷ');
     b = o('ptT2', 'P/E thị trường trả', t.he, t.buoc_he || 0.5, v => ptF1(v, 1) + ' lần');
   } else if (t.loai === 'pb') {
-    a = o('ptT1', 'Lãi cổ đông năm 2027', t.ln, t.buoc_ln || 25, v => ptF0(v) + ' tỷ');
+    a = o('ptT1', 'LNST công ty mẹ 2027', t.ln, t.buoc_ln || 25, v => ptF0(v) + ' tỷ');
     b = o('ptT2', 'P/B thị trường trả', t.he, t.buoc_he || 0.05, v => ptF1(v, 2) + ' lần');
   } else {
     a = o('ptT1', 'ROE năm 2027', t.roe, t.buoc_roe || 0.1, v => ptF1(v, 1) + '%');
@@ -9796,7 +9816,7 @@ function ptGanKhoi(root, r, m) {
   });
   h += `<div class="mk tren gia" tabindex="0" style="left:${px(gia)}%"><div class="l"><b>Giá ${ptNg(gia)}</b></div><div class="d"></div>
      <div class="tip">Giá đóng cửa ${ptNgay(G.ngay)}.${m.cao52 ? `<br>52 tuần: ${ptNg(m.thap52)} – ${ptNg(m.cao52)}` : ''}</div></div>`;
-  if (catLo) h += `<div class="mk tren ctx" tabindex="0" style="left:${px(catLo)}%"><div class="l" style="color:var(--critical)">Cắt lỗ ${ptNg(catLo)}</div><div class="d" style="width:2px;height:16px;border-radius:0;background:var(--critical);border:0;box-shadow:none"></div><div class="tip">${esc(K.cat_lo)}</div></div>`;
+  if (catLo) h += `<div class="mk tren ctx" tabindex="0" style="left:${px(catLo)}%"><div class="l" style="color:var(--critical)">Ngưỡng rủi ro ${ptNg(catLo)}</div><div class="d" style="width:2px;height:16px;border-radius:0;background:var(--critical);border:0;box-shadow:none"></div><div class="tip">${esc(K.cat_lo)}</div></div>`;
   h += `<div class="mk tt" id="ptTmk" style="left:0;top:52px;display:none"><div class="d"></div></div>`;
   const gg = root.querySelector('#ptgg');
   if (gg) {
@@ -9825,7 +9845,7 @@ function ptGanKhoi(root, r, m) {
       const p = v / gia - 1;
       root.querySelector('#ptTv').textContent = ptNg(v) + ' nghìn';
       root.querySelector('#ptTp').innerHTML = `<b class="${p >= 0 ? 'pos' : 'neg'}">${ptPc(p)}</b> so với giá`;
-      root.querySelector('#ptTn').innerHTML = ptPill(ptNhan(p, false)) + ` <span class="muted" style="font-size:11.5px">gần kịch bản ${esc(cot[[0, 1, 2].sort((x, y) => Math.abs(giaTri[x] - v) - Math.abs(giaTri[y] - v))[0]].toLowerCase())}</span>`;
+      root.querySelector('#ptTn').innerHTML = (m.nhan === 'XEM_LAI' || r.kh.xem_lai ? '' : ptPill(ptNhan(p, false))) + ` <span class="muted" style="font-size:11.5px">gần kịch bản ${esc(cot[[0, 1, 2].sort((x, y) => Math.abs(giaTri[x] - v) - Math.abs(giaTri[y] - v))[0]].toLowerCase())}</span>`;
       const doi = Math.abs(a - coSo[0]) > 1e-9 || Math.abs(b - coSo[1]) > 1e-9;
       mk.style.display = doi ? '' : 'none'; mk.style.left = px(v) + '%'; mk.title = 'Giá trị theo thanh trượt ' + ptNg(v);
     };
@@ -9871,7 +9891,7 @@ function ptGanKhoi(root, r, m) {
 
 function ptChiTiet2(r, m, G) {
   const K = r.kh, C = K.ct, gia = G.gia, T = r.thong_tin || {}, T2 = r.trang2 || {};
-  const OK = {khop: ['✓', 'khớp'], lech: ['✗', 'lệch'], chu_y: ['!', 'cần lưu ý']};
+  const OK = {khop: ['✓', 'khớp'], lech: ['✗', 'lệch'], chu_y: ['!', 'chưa đối chiếu trực tiếp']};
   let n = 0; const tieu = (t, phu) => `<h3>${++n}. ${esc(t)}${phu ? ` <span class="n">${esc(phu)}</span>` : ''}</h3>`;
   // the=true: trên điện thoại mỗi dòng thành một thẻ (nhãn cột hiện trước mỗi ô), không phải kéo ngang
   const bang = (dau, hang, cls = '', the = false) => {
@@ -9880,14 +9900,14 @@ function ptChiTiet2(r, m, G) {
   let s = '';
   // 1. đối chiếu
   const dc = C.doi_chieu;
-  s += tieu('Đối chiếu số liệu', `${dc.dong.filter(d => d.khop === 'khop').length}/${dc.dong.length} chỉ tiêu khớp`) +
-    bang(['Chỉ tiêu', 'Kho dữ liệu NSI', 'Nguồn ngoài', 'Kết quả'], dc.dong.map(d => `<tr><td style="text-align:left">${esc(d.chi_tieu)}</td><td>${esc(d.nsi)}</td><td>${esc(d.ngoai)}${d.nguon ? `<div class="muted" style="font-size:11px">${esc(d.nguon)}</div>` : ''}</td>
-      <td style="white-space:normal;max-width:260px"><span class="ptok ${d.khop}">${OK[d.khop][0]} ${OK[d.khop][1]}</span>${d.ghi ? `<div class="muted" style="font-size:11.5px;text-align:left">${esc(d.ghi)}</div>` : ''}</td></tr>`).join(''), '', true) +
+  s += tieu('Kiểm chứng số liệu', `${dc.dong.filter(d => d.khop === 'khop').length}/${dc.dong.length} chỉ tiêu khớp`) +
+    bang(['Chỉ tiêu', dc.cot_goc || 'BCTC (Vietcap IQ)', 'Nguồn đối chiếu', 'Kết quả'], dc.dong.map(d => `<tr><td style="text-align:left">${esc(d.chi_tieu)}</td><td>${esc(d.nsi)}</td><td>${esc(d.ngoai)}${d.nguon ? `<div class="muted" style="font-size:11px">${esc(d.nguon)}</div>` : ''}</td>
+      <td style="white-space:normal;max-width:260px">${d.khop === 'chu_y' && (d.ngoai === '—' || !d.ngoai || d.nsi === '—') ? '<span class="muted">chỉ có một nguồn</span>' : `<span class="ptok ${d.khop}">${OK[d.khop][0]} ${OK[d.khop][1]}</span>`}${d.ghi ? `<div class="muted" style="font-size:11.5px;text-align:left">${esc(d.ghi)}</div>` : ''}</td></tr>`).join(''), '', true) +
     `<div class="ptnote">${esc(dc.ghi)}</div>`;
   // 2. kinh doanh
   s += tieu('Kinh doanh và tài chính') + `<div class="ptgrid2" style="grid-template-columns:repeat(${Math.min(3, C.kinh_doanh.length)},minmax(0,1fr))">${C.kinh_doanh.map(k => `<div class="card"><div style="font-weight:700;font-size:13.5px;margin-bottom:6px">${esc(k.tieu_de)}</div><ul class="ptul">${k.y.map(y => `<li>${ptGl(y)}</li>`).join('')}</ul></div>`).join('')}</div>`;
   // 3. mốc
-  s += tieu('Các mốc cần theo dõi') + bang(['Khi nào', 'Sự kiện', 'Điều kiện để là tin tốt', 'Tác động', 'Nếu trễ 6–12 tháng'],
+  s += tieu('Các sự kiện cần theo dõi') + bang(['Khi nào', 'Sự kiện', 'Điều kiện tích cực', 'Tác động', 'Nếu trễ 6–12 tháng'],
     C.moc.map(x => `<tr><td style="text-align:left;white-space:nowrap">${esc(x.khi)}</td><td style="text-align:left;white-space:normal"><b>${esc(x.su_kien)}</b></td><td style="text-align:left;white-space:normal">${esc(x.dieu_kien)}</td><td style="text-align:left;white-space:normal">${esc(x.tac_dong)}</td><td style="text-align:left;white-space:normal" class="muted">${esc(x.neu_tre)}</td></tr>`).join(''), 'ptcat', true);
   // 4. định giá
   const kb = C.kich_ban;
@@ -9897,14 +9917,14 @@ function ptChiTiet2(r, m, G) {
     `<div class="ptnote">${esc(kb.ghi || '')}</div>`;
   if (T2.gia_dinh && T2.gia_dinh.length) s += `<div class="card" style="margin-top:12px;padding:0;overflow:auto"><table class="ptt" style="min-width:560px"><thead><tr><th>Giả định</th><th>Xấu</th><th>Cơ sở</th><th>Tốt</th><th style="text-align:left">Căn cứ</th></tr></thead><tbody>
     ${T2.gia_dinh.map(g => `<tr><td style="text-align:left">${esc(g.bien)}</td><td>${esc(g.xau)}</td><td style="font-weight:700">${esc(g.co_so)}</td><td>${esc(g.tot)}</td><td style="text-align:left;font-size:12.5px;white-space:normal" class="muted">${esc(g.can_cu)}</td></tr>`).join('')}</tbody></table></div>`;
-  s += `<div class="ptgrid2" style="margin-top:12px"><div class="card"><div class="pth">Thử sức chịu đựng</div>
+  s += `<div class="ptgrid2" style="margin-top:12px"><div class="card"><div class="pth">Kiểm tra sức chịu đựng</div>
       ${C.stress.map(x => `<div class="ptkv" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px"><span style="font-size:13px">${esc(x.tinh_huong)}${x.ghi ? `<div class="muted" style="font-size:11.5px">${esc(x.ghi)}</div>` : ''}</span>
         <b style="text-align:right;white-space:nowrap">${esc(x.gia_tri)}<div class="${/^[−-]/.test(x.so_gia) ? 'neg' : 'pos'}" style="font-size:12px">${esc(x.so_gia)}</div></b></div>`).join('')}</div>
     <div class="card"><div class="pth">Độ nhạy của giá trị cơ sở</div><ul class="ptul">${C.do_nhay.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       ${C.ctck && C.ctck.ds ? `<div class="pth" style="margin-top:14px">Giá mục tiêu công ty chứng khoán</div>${ptCtck(C.ctck, gia, G)}` : ''}</div></div>`;
   // 5. kịch bản xấu
   const B = C.bear, BT = [['Giả định', B.gia_dinh], ['Bằng chứng ủng hộ', B.ung_ho], ['Bằng chứng phản bác', B.phan_bac], ['Tác động', B.tac_dong], ['Dấu hiệu xác nhận kịch bản xấu', B.xac_nhan], ['Dấu hiệu bác bỏ', B.bac_bo]];
-  s += tieu('Kịch bản xấu, nhìn độc lập') + `<div class="card" style="padding:0;overflow:auto"><table class="ptt ptbear"><tbody>${BT.map(([a, b]) => `<tr><td>${a}</td><td>${ptGl(b)}</td></tr>`).join('')}</tbody></table></div>`;
+  s += tieu('Luận điểm phản biện: kịch bản xấu') + `<div class="card" style="padding:0;overflow:auto"><table class="ptt ptbear"><tbody>${BT.map(([a, b]) => `<tr><td>${a}</td><td>${ptGl(b)}</td></tr>`).join('')}</tbody></table></div>`;
   // 6. dự phóng
   const dp = r.du_phong;
   if (dp) {
@@ -9931,16 +9951,16 @@ function ptChiTiet2(r, m, G) {
     }
     if (ph && ph.diem && ph.diem.length) s += `<div class="card"><div class="pth">${esc(ph.ten || 'P/E 4 quý')} của ${esc(r.ma)} (cuối mỗi tháng)</div>
       ${ptDuong(ph.diem.map(x => x[0].slice(5) + '/' + x[0].slice(2, 4)), ph.diem.map(x => x[1]), {vach: [['thấp 10%:', ph.p10], ['trung vị:', ph.trung_vi]], thap: 0, nhan_toi_da: 8})}
-      <div class="ptnote">${esc(ph.ghi || '')} Rẻ so với lịch sử không tự nó dự báo giá tăng.</div></div>`;
+      <div class="ptnote">${esc(ph.ghi || '')} Định giá thấp so với lịch sử không đồng nghĩa giá sẽ tăng.</div></div>`;
     s += '</div>';
   }
   // 9. theo dõi quý
   const tq = T2.theo_doi_quy || [];
-  if (tq.length) s += tieu('Theo dõi theo quý', 'lãi cổ đông, tỷ đồng · ◆ số thực tế') + bang(['Kỳ', 'Cùng kỳ', 'Xấu', 'Cơ sở', 'Tốt', 'Thực tế', 'So với cơ sở'],
+  if (tq.length) s += tieu('Theo dõi theo quý', 'LNST công ty mẹ, tỷ đồng · ◆ số thực tế') + bang(['Kỳ', 'Cùng kỳ', 'Xấu', 'Cơ sở', 'Tốt', 'Thực tế', 'So với cơ sở'],
     tq.map(q => `<tr><td style="text-align:left">${esc(q.ky)}</td><td>${ptF0(q.cung_ky)}</td><td>${q.xau == null ? '—' : ptF0(q.xau)}</td><td style="font-weight:700">${q.co_so == null ? '—' : ptF0(q.co_so)}</td><td>${q.tot == null ? '—' : ptF0(q.tot)}</td>
       <td>${q.thuc_te == null ? '<span class="muted">chờ BCTC</span>' : '◆ ' + ptF0(q.thuc_te)}</td><td>${q.thuc_te != null && q.co_so ? ptPc(q.thuc_te / q.co_so - 1) : (q.ghi ? `<span class="muted">${esc(q.ghi)}</span>` : '')}</td></tr>`).join(''), '', true);
   // 10. sai khi + nguồn
-  s += tieu('Luận điểm sai khi') + `<div class="card"><ul class="ptul">${C.sai_khi.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="ptnote"><b>Xem lại:</b> ${esc(C.xem_lai)}</div></div>`;
+  s += tieu('Điều kiện khiến luận điểm mất hiệu lực') + `<div class="card"><ul class="ptul">${C.sai_khi.map(x => `<li>${esc(x)}</li>`).join('')}</ul><div class="ptnote"><b>Cập nhật tiếp theo:</b> ${esc(C.xem_lai)}</div></div>`;
   if (C.nguon && C.nguon.length) s += tieu('Nguồn') + `<div class="card"><ol style="margin:0;padding-left:20px;font-size:13px;line-height:1.7">${C.nguon.map(x => `<li>${x.url ? `<a href="${escA(x.url)}" target="_blank" rel="noopener">${esc(x.ten)}</a>` : esc(x.ten)}</li>`).join('')}</ol></div>`;
   return s;
 }
@@ -9954,7 +9974,7 @@ function ptCtck(c, gia, G) {
         <div style="position:absolute;left:${gia / mx * 100}%;top:-3px;bottom:-3px;width:2px;background:var(--text-primary)"></div>
         <div style="position:absolute;left:${G.cs / mx * 100}%;top:-3px;bottom:-3px;width:2px;background:var(--accent)"></div></div>
       <b style="text-align:right">${ptNg(x.v)}</b></div>`).join('') +
-    `<div class="ptnote">vạch đen = giá ${ptNg(gia)} · vạch xanh = giá trị hợp lý NSI ${ptNg(G.cs)}. ${esc(c.ghi || '')}</div>`;
+    `<div class="ptnote">vạch đen = giá ${ptNg(gia)} · vạch xanh = giá trị hợp lý ${ptNg(G.cs)}. ${esc(c.ghi || '')}</div>`;
 }
 /* ==========================================================================
    TOÀN CẢNH THỊ TRƯỜNG cho khách (11/12/2026, anh Sơn duyệt).
@@ -10114,7 +10134,7 @@ function tcKhoiNgoai(K) {
 function tcBucTranh(B) {
   if (!B) return '';
   const d = B.dem || {}, tong = B.so_bao_cao || 1;
-  const thanh = ['TICH_CUC', 'QUAN_SAT', 'TIEU_CUC', 'KHONG_DG'].filter(k => d[k]).map(k =>
+  const thanh = ['TICH_CUC', 'QUAN_SAT', 'TIEU_CUC', 'XEM_LAI', 'KHONG_DG'].filter(k => d[k]).map(k =>
     `<div title="${PT_NHAN[k][0]}: ${d[k]} mã" style="flex:${d[k]};background:${PT_NHAN[k][1]};color:var(--tren-mau);font-size:12px;font-weight:700;padding:6px 7px;white-space:nowrap;overflow:hidden">${d[k] / tong < 0.06 ? '' : PT_NHAN[k][0]} ${d[k]}</div>`).join('');
   const mx = Math.max(...B.theo_nganh.map(x => Math.abs(x.tiem_nang_tv || 0)), 0.01);
   const ng = `<div class="tcng">${B.theo_nganh.map(x => { const v = x.tiem_nang_tv || 0, w = Math.abs(v) / mx * 50, con = Math.max(0, x.so_ma - x.tich_cuc - x.tieu_cuc);
@@ -10125,7 +10145,7 @@ function tcBucTranh(B) {
       <span class="m">${x.ma.slice(0, 3).map(m => `<span class="sym">${esc(m.ma)}</span> <small>${ptPc(m.tn, 0)}</small>`).join(' ')}</span></div>`; }).join('')}</div>`;
   const top = (L, tieu) => `<div><div class="pth">${tieu}</div>${tcHang(L, x => x.tn, x => ptPc(x.tn, 0), x => `${ptNg(x.gia)} → ${ptNg(x.co_so)}`)}</div>`;
   return `<div style="display:flex;border-radius:8px;overflow:hidden;margin-bottom:10px">${thanh}</div>
-    <div class="ptnote" style="margin-bottom:12px">${tong} báo cáo · tiềm năng trung vị ${ptPc(B.tiem_nang_tv, 0)} so với giá trị cơ sở 12 tháng. Nhãn tính lại mỗi ngày theo giá đóng cửa.</div>
+    <div class="ptnote" style="margin-bottom:12px">${tong} báo cáo · tiềm năng trung vị ${ptPc(B.tiem_nang_tv, 0)} so với giá trị cơ sở 12 tháng. Đánh giá được cập nhật hằng ngày theo giá đóng cửa.</div>
     <div class="ptgrid" style="grid-template-columns:minmax(0,1fr) 380px"><div><div class="pth">Tiềm năng trung vị theo ngành</div>${ng}<div class="ptnote">Vạch dài: giá trị hợp lý cao (xanh) hay thấp (đỏ) hơn giá bao nhiêu. Vạch nhỏ: tỷ lệ mã tích cực, quan sát, tiêu cực.<span class="chimt"> Bên phải: mã tiềm năng cao nhất ngành.</span></div></div>
       <div style="display:grid;gap:12px">${top(B.tich_cuc_nhat, 'Tiềm năng cao nhất · mã từ 50 tỷ/phiên')}${top(B.tieu_cuc_nhat, 'Giá đang vượt giá trị nhiều nhất')}</div></div>
     <div class="card" id="tcAll" style="margin-top:14px"></div>`;
@@ -10285,7 +10305,7 @@ function pageToanCanh(root) {
       ${muc(5, 'Bức tranh 150 báo cáo phân tích', 'bấm vào mã để xem báo cáo', tcBucTranh(T.buc_tranh))}
       ${muc(6, 'Hàng hóa và ngành', 'giá thế giới tác động tới mã nào', tcHangHoa(T.vi_mo), 'nganh')}
       ${ldEnd}
-      <div class="ptnote" style="margin-top:16px">Trang tổng hợp số liệu, không phải lời khuyên mua bán. Đèn thị trường và định giá do bộ máy NSI tính; lãi suất, tỷ giá, hàng hóa ghi rõ nguồn từng dòng. Mọi câu "đọc nhanh" sinh từ số theo luật cố định, không dự báo.${LD ? ` Phần "Nhận định" ${LD.tac_gia === 'nguyen-son' ? 'do Nguyễn Sơn viết từ số liệu trên trang, có AI hỗ trợ tổng hợp' : 'do AI viết tự động theo khung cố định của NSI từ chính số liệu trên trang, máy đối chiếu từng con số lúc viết'}${LD.viet_luc ? ', lúc ' + esc(LD.viet_luc.slice(11, 16) + ' ' + LD.viet_luc.slice(0, 10).split('-').reverse().join('/')) : ''}.` : ''}</div>`;
+      <div class="ptnote" style="margin-top:16px">Trang tổng hợp số liệu, không phải lời khuyên mua bán. Đèn thị trường và định giá do mô hình của Nguyễn Sơn Invest tính; lãi suất, tỷ giá, hàng hóa ghi rõ nguồn từng dòng. Mọi câu "đọc nhanh" sinh từ số theo luật cố định, không dự báo.${LD ? ` Phần "Nhận định" ${LD.tac_gia === 'nguyen-son' ? 'do Nguyễn Sơn viết từ số liệu trên trang, có AI hỗ trợ tổng hợp' : 'do AI viết tự động theo khung cố định của NSI từ chính số liệu trên trang, máy đối chiếu từng con số lúc viết'}${LD.viet_luc ? ', lúc ' + esc(LD.viet_luc.slice(11, 16) + ' ' + LD.viet_luc.slice(0, 10).split('-').reverse().join('/')) : ''}.` : ''}</div>`;
     tcGan(root);
     const a = document.getElementById('tcpt'); if (a) a.onclick = e => { e.preventDefault(); moPhanTich(null); };
   }).catch(e => {
@@ -10465,7 +10485,7 @@ section.page>h2::before,section.page>div>h2:not(.ptk h2)::before{content:'';posi
       const mx = Math.max(...DS.map(x => Math.abs(x.tiem_nang || 0))) || 1;
       const dem = k => DS.filter(x => !k || x.nhan === k).length;
       const nganh = [...new Set(DS.map(x => x.nganh).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
-      const COT = [['ma', 'Mã'], ['nganh', 'Ngành', 'tcl-an'], ['gia', 'Giá', 'r'], ['co_so', 'Giá trị cơ sở', 'r'], ['tiem_nang', 'Tiềm năng', 'r'], ['nhan', 'Nhãn']];
+      const COT = [['ma', 'Mã'], ['nganh', 'Ngành', 'tcl-an'], ['gia', 'Giá', 'r'], ['co_so', 'Giá trị cơ sở', 'r'], ['tiem_nang', 'Tiềm năng', 'r'], ['nhan', 'Đánh giá']];
       box.innerHTML = `<div class="pth" style="margin-bottom:0">Toàn bộ ${DS.length} báo cáo — lọc, sắp xếp, bấm một dòng để mở phân tích</div>
         <div class="tcl-tools"><span id="tclChip" style="display:flex;flex-wrap:wrap;gap:6px"></span>
           <select id="tclNg" aria-label="Lọc theo ngành"><option value="">Mọi ngành</option>${nganh.map(g => `<option>${esc(g)}</option>`).join('')}</select>
@@ -11446,6 +11466,7 @@ if (typeof batDauLive === 'function') batDauLive();
       o.dataset.ma = (m && coMa(m)) ? m : '-';
       if (o.dataset.ma !== '-') {
         o.classList.add('malink');
+        o.tabIndex = 0;                       // 29/12/2026: mở được bằng bàn phím (Tab rồi Enter)
         if (!o.title) o.title = o.dataset.ma + ' — bấm để mở Chi tiết mã';
       }
     });
@@ -11462,6 +11483,10 @@ if (typeof batDauLive === 'function') batDauLive();
     try { openChart(sym); } catch (e) { return; }
     // Đồng bộ luôn thanh tra cứu trên đỉnh, để hai chỗ không nói hai mã khác nhau.
     try { if (typeof nsiChonMa === 'function') nsiChonMa(sym, 'trang'); } catch (e) {}
+  });
+
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' && ev.target.classList && ev.target.classList.contains('malink')) { ev.preventDefault(); ev.target.click(); }
   });
 
   // Bảng được vẽ lại mỗi lần đổi trang / sắp xếp lại cột -> phải đánh dấu lại.
