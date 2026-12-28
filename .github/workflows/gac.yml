@@ -22,6 +22,8 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT:  ${{ secrets.TELEGRAM_CHAT }}
           GH_TOKEN: ${{ github.token }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
         run: |
           python3 - <<'PY'
           import json, os, time, datetime as dt, urllib.request, urllib.parse
@@ -56,6 +58,15 @@ jobs:
               msg = (f"⚠️ BỘ QUÉT CHƯA CHẠY — {now:%H:%M} phiên {today}\n"
                      f"Lần quét gần nhất: {asof or 'không có'}. Chuông MUA DÒ / luật thoát có thể KHÔNG tới.\n"
                      "Tự xem bảng giá + trang Chuông báo. Đang tự gọi lại một nhịp quét.")
+              # 25/12/2026: trước đây chỉ gửi Telegram, mà chỉ ntfy được cài -> chuông gác chưa bao giờ kêu
+              if os.environ.get('NTFY_TOPIC'):
+                  h = {'Content-Type': 'application/json'}
+                  if os.environ.get('NTFY_TOKEN'): h['Authorization'] = 'Bearer ' + os.environ['NTFY_TOKEN']
+                  try:
+                      urllib.request.urlopen(urllib.request.Request('https://ntfy.sh', headers=h, data=json.dumps(
+                          {'topic': os.environ['NTFY_TOPIC'], 'title': 'BỘ QUÉT CHƯA CHẠY', 'message': msg, 'priority': 5, 'tags': ['warning']}).encode()), timeout=20)
+                  except Exception as e:
+                      print('ntfy loi', type(e).__name__)
               tok, chat = os.environ.get('TELEGRAM_TOKEN'), os.environ.get('TELEGRAM_CHAT')
               if tok and chat:
                   data = urllib.parse.urlencode({'chat_id': chat, 'text': msg}).encode()
