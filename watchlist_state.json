@@ -9,7 +9,7 @@
   },
   "MBB": {
    "added": "2026-08-28",
-   "score": 51.5,
+   "score": 56.6,
    "status": "đạt",
    "note": ""
   },
@@ -33,19 +33,19 @@
   },
   "GAS": {
    "added": "2026-09-25",
-   "score": 51.3,
+   "score": 56.4,
    "status": "đạt",
    "note": ""
   },
   "CTG": {
    "added": "2026-09-25",
-   "score": 62.1,
+   "score": 62.3,
    "status": "đạt",
    "note": ""
   },
   "NAB": {
    "added": "2026-10-21",
-   "score": 62.1,
+   "score": 67.1,
    "status": "đạt",
    "note": ""
   },
@@ -63,31 +63,31 @@
   },
   "SHB": {
    "added": "2026-11-09",
-   "score": 66.9,
+   "score": 66.8,
    "status": "đạt",
    "note": ""
   },
   "TPB": {
    "added": "2026-11-09",
-   "score": 57.8,
+   "score": 58.0,
    "status": "đạt",
    "note": ""
   },
   "BID": {
    "added": "2026-11-09",
-   "score": 55.7,
+   "score": 55.9,
    "status": "đạt",
    "note": ""
   },
   "SJS": {
    "added": "2026-11-13",
-   "score": 67.6,
+   "score": 67.2,
    "status": "đạt",
    "note": ""
   },
   "IDC": {
    "added": "2026-11-27",
-   "score": 48.1,
+   "score": 48.8,
    "status": "đạt",
    "note": ""
   },
@@ -99,54 +99,92 @@
   },
   "LPB": {
    "added": "2026-12-07",
-   "score": 65.9,
+   "score": 65.6,
    "status": "đạt",
    "note": ""
   },
   "GEE": {
    "added": "2026-12-07",
-   "score": 52.0,
+   "score": 51.8,
    "status": "đạt",
    "note": ""
   },
   "TLG": {
    "added": "2026-12-09",
-   "score": 62.9,
+   "score": 63.1,
    "status": "đạt",
    "note": ""
   },
   "DGW": {
    "added": "2026-12-09",
-   "score": 60.6,
+   "score": 65.5,
    "status": "đạt",
    "note": ""
   },
   "PVT": {
    "added": "2026-12-10",
-   "score": 55.5,
+   "score": 55.6,
    "status": "đạt",
    "note": ""
   },
   "PAN": {
    "added": "2026-12-11",
-   "score": 56.8,
+   "score": 51.9,
    "status": "đạt",
    "note": ""
   },
   "CSV": {
    "added": "2026-12-24",
-   "score": 57.6,
+   "score": 52.6,
    "status": "đạt",
    "note": ""
   },
   "MBS": {
    "added": "2026-12-28",
-   "score": 46.4,
+   "score": 46.5,
+   "status": "đạt",
+   "note": ""
+  },
+  "SAB": {
+   "added": "2026-12-29",
+   "score": 49.0,
+   "status": "đạt",
+   "note": ""
+  },
+  "HCM": {
+   "added": "2026-12-29",
+   "score": 47.8,
    "status": "đạt",
    "note": ""
   }
  },
  "log": [
+  {
+   "date": "2026-12-29",
+   "size": 26,
+   "added_ct": [
+    {
+     "sym": "SAB",
+     "score": 49.0,
+     "sector": "Thực phẩm và đồ uống",
+     "base": 6.8,
+     "rs": 70.9
+    },
+    {
+     "sym": "HCM",
+     "score": 47.8,
+     "sector": "Dịch vụ tài chính",
+     "base": 4.9,
+     "rs": 87.4
+    }
+   ],
+   "removed_ct": [],
+   "added": [
+    "SAB",
+    "HCM"
+   ],
+   "removed": []
+  },
   {
    "date": "2026-12-28",
    "size": 24,
@@ -2622,34 +2660,6 @@
     "HHP"
    ],
    "removed": []
-  },
-  {
-   "date": "2026-10-05",
-   "size": 25,
-   "added_ct": [],
-   "removed_ct": [
-    {
-     "sym": "VNM",
-     "why": "điểm 44 < 45",
-     "score": 44.0
-    },
-    {
-     "sym": "HHP",
-     "why": "điểm 45 < 45",
-     "score": 44.8
-    },
-    {
-     "sym": "GEX",
-     "why": "điểm 41 < 45",
-     "score": 40.8
-    }
-   ],
-   "added": [],
-   "removed": [
-    "VNM",
-    "HHP",
-    "GEX"
-   ]
   }
  ],
  "bctc_log": [
@@ -6180,7 +6190,7 @@
  "quy": {
   "VIC": [
    "2026Q3",
-   99.4,
+   99.2,
    true,
    "D/E 5.85 > 4.0",
    false,
@@ -6194,6 +6204,15 @@
    "",
    false,
    true,
+   false
+  ],
+  "FRT": [
+   "2026Q3",
+   83.1,
+   true,
+   "CFO < 0",
+   false,
+   false,
    false
   ],
   "BSR": [
@@ -6216,16 +6235,7 @@
   ],
   "PET": [
    "2026Q3",
-   74.3,
-   true,
-   "CFO < 0",
-   false,
-   false,
-   false
-  ],
-  "FRT": [
-   "2026Q3",
-   73.8,
+   74.2,
    true,
    "CFO < 0",
    false,
@@ -6234,16 +6244,16 @@
   ],
   "SJS": [
    "2026Q3",
-   67.6,
+   67.2,
    false,
    "",
    false,
    true,
    false
   ],
-  "SHB": [
+  "NAB": [
    "2026Q3",
-   66.9,
+   67.1,
    false,
    "",
    false,
@@ -6251,6 +6261,15 @@
    false
   ],
   "GMD": [
+   "2026Q3",
+   66.8,
+   false,
+   "",
+   false,
+   true,
+   false
+  ],
+  "SHB": [
    "2026Q3",
    66.8,
    false,
@@ -6279,7 +6298,16 @@
   ],
   "LPB": [
    "2026Q3",
-   65.9,
+   65.6,
+   false,
+   "",
+   false,
+   true,
+   false
+  ],
+  "DGW": [
+   "2026Q3",
+   65.5,
    false,
    "",
    false,
@@ -6288,7 +6316,7 @@
   ],
   "VHM": [
    "2026Q3",
-   65.5,
+   65.4,
    false,
    "",
    false,
@@ -6304,27 +6332,9 @@
    false,
    false
   ],
-  "NT2": [
-   "2026Q3",
-   64.2,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
-  "NVB": [
-   "2026Q3",
-   63.0,
-   true,
-   "NPL 4.87% > 3%",
-   false,
-   false,
-   false
-  ],
   "TLG": [
    "2026Q3",
-   62.9,
+   63.1,
    false,
    "",
    false,
@@ -6342,43 +6352,34 @@
   ],
   "CTG": [
    "2026Q3",
-   62.1,
+   62.3,
    false,
    "",
    false,
    true,
    false
   ],
-  "NAB": [
+  "NVB": [
    "2026Q3",
-   62.1,
-   false,
-   "",
-   false,
+   61.9,
    true,
+   "NPL 4.87% > 3%",
+   false,
+   false,
    false
   ],
-  "MWG": [
+  "HHV": [
    "2026Q3",
    61.7,
    false,
    "",
    false,
-   true,
-   false
-  ],
-  "HHV": [
-   "2026Q3",
-   61.4,
-   false,
-   "",
-   false,
    false,
    false
   ],
-  "DGW": [
+  "MWG": [
    "2026Q3",
-   60.6,
+   61.7,
    false,
    "",
    false,
@@ -6394,15 +6395,6 @@
    false,
    false
   ],
-  "VPL": [
-   "2026Q3",
-   59.7,
-   true,
-   "CFO < 0",
-   false,
-   false,
-   false
-  ],
   "NAF": [
    "2026Q3",
    59.6,
@@ -6412,27 +6404,27 @@
    false,
    false
   ],
-  "CDC": [
+  "NT2": [
+   "2026Q3",
+   59.2,
+   false,
+   "",
+   false,
+   false,
+   false
+  ],
+  "BAF": [
    "2026Q3",
    59.0,
    true,
-   "ICR 0.58 < 1.5",
+   "CFO < 0",
    false,
    false,
    false
   ],
   "TPB": [
    "2026Q3",
-   57.8,
-   false,
-   "",
-   false,
-   true,
-   false
-  ],
-  "CSV": [
-   "2026Q3",
-   57.6,
+   58.0,
    false,
    "",
    false,
@@ -6441,7 +6433,7 @@
   ],
   "HDB": [
    "2026Q3",
-   57.1,
+   57.3,
    true,
    "NPL 3.42% > 3%",
    false,
@@ -6450,79 +6442,16 @@
   ],
   "TCH": [
    "2026Q3",
-   57.0,
+   57.3,
    true,
    "CFO < 0",
    false,
    false,
-   false
-  ],
-  "PAN": [
-   "2026Q3",
-   56.8,
-   false,
-   "",
-   false,
-   true,
-   false
-  ],
-  "BID": [
-   "2026Q3",
-   55.7,
-   false,
-   "",
-   false,
-   true,
-   false
-  ],
-  "DCM": [
-   "2026Q3",
-   55.6,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
-  "PVT": [
-   "2026Q3",
-   55.5,
-   false,
-   "",
-   false,
-   true,
-   false
-  ],
-  "VTP": [
-   "2026Q3",
-   55.3,
-   true,
-   "CFO < 0",
-   false,
-   false,
-   false
-  ],
-  "BAF": [
-   "2026Q3",
-   54.0,
-   true,
-   "CFO < 0",
-   false,
-   false,
-   false
-  ],
-  "GEE": [
-   "2026Q3",
-   52.0,
-   false,
-   "",
-   false,
-   true,
    false
   ],
   "MBB": [
    "2026Q3",
-   51.5,
+   56.6,
    false,
    "",
    false,
@@ -6531,20 +6460,101 @@
   ],
   "GAS": [
    "2026Q3",
-   51.3,
+   56.4,
    false,
    "",
    false,
    true,
    false
   ],
-  "NKG": [
+  "BID": [
    "2026Q3",
-   49.3,
+   55.9,
+   false,
+   "",
+   false,
+   true,
+   false
+  ],
+  "DCM": [
+   "2026Q3",
+   55.7,
    false,
    "",
    false,
    false,
+   false
+  ],
+  "PVT": [
+   "2026Q3",
+   55.6,
+   false,
+   "",
+   false,
+   true,
+   false
+  ],
+  "VTP": [
+   "2026Q3",
+   55.4,
+   true,
+   "CFO < 0",
+   false,
+   false,
+   false
+  ],
+  "VPL": [
+   "2026Q3",
+   54.7,
+   true,
+   "CFO < 0",
+   false,
+   false,
+   false
+  ],
+  "NKG": [
+   "2026Q3",
+   54.5,
+   false,
+   "",
+   false,
+   false,
+   false
+  ],
+  "SHI": [
+   "2026Q3",
+   54.1,
+   true,
+   "ICR 1.36 < 1.5",
+   true,
+   false,
+   false
+  ],
+  "CSV": [
+   "2026Q3",
+   52.6,
+   false,
+   "",
+   false,
+   true,
+   false
+  ],
+  "PAN": [
+   "2026Q3",
+   51.9,
+   false,
+   "",
+   false,
+   true,
+   false
+  ],
+  "GEE": [
+   "2026Q3",
+   51.8,
+   false,
+   "",
+   false,
+   true,
    false
   ],
   "KBC": [
@@ -6556,9 +6566,27 @@
    false,
    false
   ],
+  "SAB": [
+   "2026Q3",
+   49.0,
+   false,
+   "",
+   false,
+   true,
+   false
+  ],
   "IDC": [
    "2026Q3",
-   48.1,
+   48.8,
+   false,
+   "",
+   false,
+   true,
+   false
+  ],
+  "HCM": [
+   "2026Q3",
+   47.8,
    false,
    "",
    false,
@@ -6567,16 +6595,25 @@
   ],
   "MBS": [
    "2026Q3",
-   46.4,
+   46.5,
    false,
    "",
    false,
    true,
    false
   ],
+  "PLX": [
+   "2026Q3",
+   45.5,
+   false,
+   "",
+   false,
+   false,
+   false
+  ],
   "CTD": [
    "2026Q3",
-   44.5,
+   44.6,
    false,
    "",
    false,
@@ -6585,14 +6622,23 @@
   ],
   "VJC": [
    "2026Q3",
-   44.4,
+   44.5,
    true,
    "ICR 0.94 < 1.5",
    false,
    false,
    false
   ],
-  "HCM": [
+  "VNM": [
+   "2026Q3",
+   44.1,
+   false,
+   "",
+   false,
+   false,
+   true
+  ],
+  "HSG": [
    "2026Q3",
    42.9,
    false,
@@ -6603,7 +6649,7 @@
   ],
   "KDC": [
    "2026Q3",
-   42.8,
+   42.9,
    true,
    "ICR 0.13 < 1.5",
    false,
@@ -6612,7 +6658,7 @@
   ],
   "STB": [
    "2026Q3",
-   42.7,
+   42.8,
    true,
    "NPL 7.33% > 3%",
    false,
@@ -6621,7 +6667,7 @@
   ],
   "MCH": [
    "2026Q3",
-   41.4,
+   41.6,
    false,
    "",
    false,
@@ -6630,7 +6676,16 @@
   ],
   "VBB": [
    "2026Q3",
-   41.1,
+   41.4,
+   false,
+   "",
+   false,
+   false,
+   true
+  ],
+  "ELC": [
+   "2026Q3",
+   41.2,
    false,
    "",
    false,
@@ -6639,16 +6694,25 @@
   ],
   "CII": [
    "2026Q3",
-   40.9,
+   41.1,
    true,
    "CFO < 0",
    false,
    false,
    false
   ],
-  "PLX": [
+  "VCB": [
    "2026Q3",
-   40.4,
+   40.8,
+   false,
+   "",
+   false,
+   false,
+   true
+  ],
+  "BSI": [
+   "2026Q3",
+   39.5,
    false,
    "",
    false,
@@ -6664,27 +6728,9 @@
    false,
    false
   ],
-  "BVB": [
-   "2026Q3",
-   38.2,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
-  "VIB": [
-   "2026Q3",
-   38.1,
-   true,
-   "NPL 3.20% > 3%",
-   false,
-   false,
-   false
-  ],
   "ANV": [
    "2026Q3",
-   37.8,
+   38.0,
    false,
    "",
    false,
@@ -6693,7 +6739,16 @@
   ],
   "ORS": [
    "2026Q3",
-   37.7,
+   38.0,
+   false,
+   "",
+   false,
+   false,
+   false
+  ],
+  "BVB": [
+   "2026Q3",
+   37.9,
    false,
    "",
    false,
@@ -6709,16 +6764,7 @@
    false,
    false
   ],
-  "HAG": [
-   "2026Q3",
-   37.1,
-   true,
-   "ICR 1.06 < 1.5",
-   false,
-   false,
-   false
-  ],
-  "HAH": [
+  "REE": [
    "2026Q3",
    37.1,
    false,
@@ -6727,27 +6773,9 @@
    false,
    false
   ],
-  "HSG": [
+  "TCB": [
    "2026Q3",
-   37.1,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
-  "KHG": [
-   "2026Q3",
-   37.0,
-   true,
-   "CFO < 0",
-   false,
-   false,
-   false
-  ],
-  "SHS": [
-   "2026Q3",
-   36.4,
+   36.2,
    false,
    "",
    false,
@@ -6756,61 +6784,43 @@
   ],
   "NVL": [
    "2026Q3",
-   36.0,
+   36.1,
    true,
    "CFO < 0",
    false,
    false,
    false
   ],
-  "VCB": [
+  "OCB": [
    "2026Q3",
-   35.7,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
-  "BCM": [
-   "2026Q3",
-   35.4,
+   33.9,
    true,
-   "CFO < 0",
+   "NPL 3.99% > 3%",
    false,
    false,
    false
   ],
-  "BSI": [
+  "VIB": [
    "2026Q3",
-   34.2,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
-  "SAB": [
-   "2026Q3",
-   34.0,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
-  "SAM": [
-   "2026Q3",
-   33.0,
+   33.8,
    true,
-   "CFO < 0",
+   "NPL 3.20% > 3%",
    false,
    false,
    false
   ],
-  "REE": [
+  "HAG": [
    "2026Q3",
-   32.0,
+   32.2,
+   true,
+   "ICR 1.06 < 1.5",
+   false,
+   false,
+   false
+  ],
+  "HAH": [
+   "2026Q3",
+   32.2,
    false,
    "",
    false,
@@ -6818,6 +6828,15 @@
    false
   ],
   "ACB": [
+   "2026Q3",
+   31.9,
+   false,
+   "",
+   false,
+   false,
+   false
+  ],
+  "SHS": [
    "2026Q3",
    31.6,
    false,
@@ -6828,18 +6847,18 @@
   ],
   "SSB": [
    "2026Q3",
-   31.2,
+   31.1,
    false,
    "",
    false,
    false,
    false
   ],
-  "TCB": [
+  "TCX": [
    "2026Q3",
    31.1,
-   false,
-   "",
+   true,
+   "CFO < 0",
    false,
    false,
    false
@@ -6853,18 +6872,9 @@
    false,
    false
   ],
-  "ELC": [
-   "2026Q3",
-   30.9,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
   "VCI": [
    "2026Q3",
-   30.9,
+   31.1,
    false,
    "",
    false,
@@ -6880,72 +6890,63 @@
    false,
    false
   ],
-  "OCB": [
+  "BCM": [
    "2026Q3",
-   28.8,
+   30.4,
    true,
-   "NPL 3.99% > 3%",
+   "CFO < 0",
+   false,
+   false,
+   false
+  ],
+  "DCL": [
+   "2026Q3",
+   30.0,
+   true,
+   "ICR 0.45 < 1.5",
    false,
    false,
    false
   ],
   "VAB": [
    "2026Q3",
-   28.2,
+   28.7,
    false,
    "",
    false,
    false,
    false
   ],
-  "VC3": [
+  "HUT": [
    "2026Q3",
-   28.0,
-   false,
-   "",
+   27.7,
+   true,
+   "CFO < 0",
    true,
    false,
    false
   ],
   "PC1": [
    "2026Q3",
-   27.5,
+   27.6,
    false,
    "",
    false,
    false,
    false
   ],
-  "HVN": [
+  "EVF": [
    "2026Q3",
-   27.2,
+   27.3,
    true,
-   "D/E 7.14 > 4.0",
-   true,
+   "CFO < 0",
+   false,
    false,
    false
   ],
   "VIX": [
    "2026Q3",
-   26.7,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
-  "VND": [
-   "2026Q3",
-   26.3,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
-  "SSI": [
-   "2026Q3",
-   26.1,
+   26.8,
    false,
    "",
    false,
@@ -6954,7 +6955,25 @@
   ],
   "DIG": [
    "2026Q3",
-   26.0,
+   26.3,
+   false,
+   "",
+   false,
+   false,
+   false
+  ],
+  "PVD": [
+   "2026Q3",
+   26.3,
+   false,
+   "",
+   true,
+   false,
+   false
+  ],
+  "SSI": [
+   "2026Q3",
+   26.3,
    false,
    "",
    false,
@@ -6970,20 +6989,20 @@
    false,
    false
   ],
-  "TCX": [
-   "2026Q3",
-   25.9,
-   true,
-   "CFO < 0",
-   false,
-   false,
-   false
-  ],
   "CTR": [
    "2026Q3",
    25.7,
    false,
    "",
+   false,
+   false,
+   false
+  ],
+  "VPX": [
+   "2026Q3",
+   25.7,
+   true,
+   "CFO < 0",
    false,
    false,
    false
@@ -6997,70 +7016,34 @@
    false,
    false
   ],
-  "VPX": [
+  "GVR": [
    "2026Q3",
    25.6,
-   true,
-   "CFO < 0",
-   false,
-   false,
-   false
-  ],
-  "PVS": [
-   "2026Q3",
-   25.5,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
-  "GEX": [
-   "2026Q3",
-   25.4,
    false,
    "",
    true,
    false,
    false
   ],
-  "VNM": [
+  "VC3": [
    "2026Q3",
-   23.8,
+   23.0,
    false,
    "",
-   false,
+   true,
    false,
    false
   ],
-  "HUT": [
+  "HVN": [
    "2026Q3",
-   22.7,
+   22.2,
    true,
-   "CFO < 0",
+   "D/E 7.14 > 4.0",
    true,
    false,
    false
   ],
   "VRE": [
-   "2026Q3",
-   22.2,
-   true,
-   "CFO < 0",
-   false,
-   false,
-   false
-  ],
-  "CMG": [
-   "2026Q3",
-   22.1,
-   false,
-   "",
-   true,
-   false,
-   false
-  ],
-  "EVF": [
    "2026Q3",
    22.1,
    true,
@@ -7080,34 +7063,52 @@
   ],
   "KDH": [
    "2026Q3",
-   21.3,
+   21.7,
    false,
    "",
    true,
    false,
    false
   ],
-  "PVD": [
+  "DGC": [
    "2026Q3",
-   21.1,
+   21.6,
    false,
    "",
-   true,
+   false,
+   false,
+   false
+  ],
+  "VND": [
+   "2026Q3",
+   21.6,
+   false,
+   "",
+   false,
    false,
    false
   ],
   "VSC": [
    "2026Q3",
-   20.9,
+   20.8,
    false,
    "",
    false,
    false,
    false
   ],
-  "GVR": [
+  "PVS": [
    "2026Q3",
    20.6,
+   false,
+   "",
+   false,
+   false,
+   false
+  ],
+  "GEX": [
+   "2026Q3",
+   20.4,
    false,
    "",
    true,
@@ -7116,50 +7117,68 @@
   ],
   "BVH": [
    "2026Q3",
-   20.2,
+   20.3,
    false,
    "",
    false,
    false,
    false
   ],
-  "CTS": [
+  "HDG": [
    "2026Q3",
-   18.2,
+   19.2,
    false,
    "",
    false,
    false,
    false
   ],
-  "FTS": [
+  "SAM": [
    "2026Q3",
-   16.8,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
-  "CEO": [
-   "2026Q3",
-   16.5,
+   18.0,
    true,
    "CFO < 0",
    false,
    false,
    false
   ],
-  "DGC": [
+  "FTS": [
    "2026Q3",
-   16.5,
+   17.5,
    false,
    "",
    false,
    false,
    false
   ],
+  "CMG": [
+   "2026Q3",
+   17.3,
+   false,
+   "",
+   true,
+   false,
+   false
+  ],
   "DXG": [
+   "2026Q3",
+   16.9,
+   true,
+   "CFO < 0",
+   false,
+   false,
+   false
+  ],
+  "HDC": [
+   "2026Q3",
+   16.5,
+   true,
+   "CFO < 0",
+   true,
+   false,
+   false
+  ],
+  "CEO": [
    "2026Q3",
    16.4,
    true,
@@ -7168,18 +7187,18 @@
    false,
    false
   ],
-  "NLG": [
+  "DBC": [
    "2026Q3",
-   15.7,
-   true,
-   "CFO < 0",
-   true,
+   16.4,
+   false,
+   "",
+   false,
    false,
    false
   ],
-  "HDG": [
+  "CTS": [
    "2026Q3",
-   12.7,
+   13.9,
    false,
    "",
    false,
@@ -7188,34 +7207,25 @@
   ],
   "EIB": [
    "2026Q3",
-   11.3,
+   11.6,
    false,
    "",
    false,
    false,
    false
   ],
-  "HDC": [
+  "NLG": [
    "2026Q3",
-   11.3,
+   10.9,
    true,
    "CFO < 0",
    true,
    false,
    false
   ],
-  "DBC": [
-   "2026Q3",
-   11.1,
-   false,
-   "",
-   false,
-   false,
-   false
-  ],
   "DPM": [
    "2026Q3",
-   10.4,
+   10.5,
    false,
    "",
    false,
