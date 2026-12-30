@@ -1344,7 +1344,12 @@ def ghi_du_phong(hits, ses, da_bao, now):
     """{phien: {sym, luc, gia (dong, gia tho), volr, du_phong}} — ma DU PHONG dang giu luot ma chuong DA BAO
     ('D:' da gui). Chi ghi khi chua co ma nao cua phien hoac ma giu luot doi sang ma du phong khac. Ma chot
     14:25 khong ghi o day (bo may da co chot_rows)."""
-    giu = [h for h in hits if h.get('mua_do_du_phong') and not h.get('chot') and h.get('uu_tien') in (1, None)
+    # 30/12/2026: ghi MOI lenh chuong da bao ngoai ma chot, ke ca ma du han dieu kien giua 14:10 va 14:45 (khong can du phong).
+    # Bo may khong ghi ma chuong khong bao (nsi-bot loc_khong_bao) nen thieu ban ghi = mat lenh khach da mua. Sau 14:45 khong ghi
+    # moi: gia luc do khong con la gia luc bao. Khong doi uu_tien = 1: ma so 1 bi tran nganh / tran von chan thi chuong bao ma so 2
+    # va bo may cung mua ma so 2 (ORS 04/11/2026); ma het luot da mang khong_mua='max_unconf' nen khong lot vao day.
+    trong_gio = now.hour * 60 + now.minute <= 14 * 60 + 46
+    giu = [h for h in hits if (h.get('mua_do_du_phong') or (h.get('mua_do') and trong_gio)) and not h.get('chot')
            and not h.get('khong_mua') and ('D:' + h['sym']) in da_bao]
     if not giu:
         return None
@@ -2031,7 +2036,7 @@ def main():
             if 'CU:' + ses not in (cu_mua if cu_ses == ses else set()) and kenh_co() and now.weekday() < 5:
                 if gui_tin(f"🚨 DỮ LIỆU CŨ — bản dựng mới nhất là phiên {_asof}, thiếu phiên {phien_cong(_asof, 1)}.\n"
                            "Ngưỡng bán / kế hoạch bán / sổ thực tế hôm nay đang tính trên số CŨ.\n"
-                           "Việc cần làm: GitHub → nsi-bot → Actions → 'Cập nhật Nguyễn Sơn Invest' → Run workflow.",
+                           "Bản dựng tự chạy lại mỗi tối, không cần bấm gì. Hôm nay kiểm lại giá bán trên app công ty chứng khoán trước khi đặt.",
                            md=False, prio=5, tags=['rotating_light']):
                     da_keu = list(da_keu) + ['CU:' + ses]
     except Exception as e:
