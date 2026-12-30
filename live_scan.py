@@ -1619,6 +1619,20 @@ def flow_obs(ses, now, rows, syms):
 
 
 
+def chi_watchlist(lvl, why, state, missing, dang_cam=False):
+    """30/12/2026 (anh Son: chuong bao de MUA, chi bao ma trong watchlist). Ca FTS 29/12: 17,5 diem (can 45), khong trong
+    watchlist, van len 'Sap du' tu 14:00 vi luat NEAR cho thieu MOT dieu kien bat ky, ke ca diem.
+      * 'Sap du' kieu NEAR va 'Dang dong day' chi con ma watchlist dat chuan ('cho'); nhom chua dat co ban ('fa') toi da
+        'Dang dong day' / 'De mat'; ma khac bien khoi bang.
+      * KHONG dung toi: MUA, lenh do (cho so lenh, du phong, chot, da bao do), ma dang cam, va ma chi con thieu ĐK9
+        (truot9 — phai con trong hits de chuong nhac ban lenh do)."""
+    if lvl not in ('SAP_DU', 'THEO_DOI') or why not in ('NEAR', 'PARTIAL') or dang_cam or state == 'cho':
+        return lvl, why
+    if not (set(missing) - {'ordimb'}):
+        return lvl, why
+    return ('THEO_DOI', 'PARTIAL') if state == 'fa' else (None, 'NGOAI_WATCHLIST')
+
+
 def main():
     if not os.path.exists('thresholds.json'):
         sys.exit('HONG: khong co thresholds.json — repo private chua day sang')
@@ -1846,6 +1860,7 @@ def main():
                 lvl, why = 'SAP_DU', 'MUA_DO_DU_PHONG'
         if lvl == 'MUA' and dang_cam:
             lvl, why = 'THEO_DOI', 'ALREADY_HELD'
+        lvl, why = chi_watchlist(lvl, why, t.get('state'), res.get('missing', []), dang_cam)
         # CHUONG VANG (sua 14/10/2026): tu khi co dac ta, SP.classify tra 'THEO_DOI' cho gan nhu
         # moi ma (thieu >=2 dieu kien) nen dieu kien cu `lvl is None` khong bao gio dung -> chuong
         # vang chet tu do. Phien 14/10 MBS +2,76% (14:31-14:46, ma trong watchlist, trang thai cho)
