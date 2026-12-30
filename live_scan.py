@@ -840,7 +840,7 @@ def gui_telegram(hits, ses, cu_mua, cu_ses, den, frac, T=None, den_tt=None, xac_
             f"   {size}")
     dong += ['', f"Đèn thị trường *{den}* · phiên đã đi {frac*100:.0f}%"]
     if sau_phien and ((T or {}).get('cfg', {}).get('stage1') is not None):
-        dong += ["Đã mua dò lúc ATC thì GIỮ, đi theo luật thoát bình thường. Chưa mua thì đừng đuổi giá phiên sau."]
+        dong += ["Đã mua theo chuông trong phiên thì GIỮ, đi theo luật thoát bình thường. Chưa mua thì đừng đuổi giá phiên sau."]
     elif sau_phien:
         dong += ["Bộ máy ghi nhận lệnh ở giá đóng cửa hôm nay. Vào thực tế: đầu phiên sau, "
                  "giá có thể đã khác — xem giá trước khi đặt."]
@@ -1619,6 +1619,33 @@ def flow_obs(ses, now, rows, syms):
 
 
 
+def da_bao_mua(sym, cu):
+    """Chuong da noi gi do ve viec MUA ma nay trong phien (mua / khong mua / du diem khong vao)."""
+    return 'D:' + sym in cu or 'DK:' + sym in cu or any(k.startswith('KV:' + sym + ':') for k in cu)
+
+
+def ha_ma_tre(hits, cu, T, ses, qua_gio, chot=()):
+    """30/12/2026 (ca VBB): ma CHI DU DIEU KIEN SAU GIO CHUONG. VBB ca phien 0,07x KL, toi 15:01 nguon moi hien 4,1x -> trang
+    ghi 'Du diem mua · mua du lenh luc ATC' khi san da dong, con dien thoai im. Khong ai mua duoc -> KHONG phai tin hieu mua.
+    Ma chua tung duoc chuong bao, khong phai ma chot, bo may khong mua -> xuong 'De mat', ghi ro ly do; khong giu luot.
+    Tra ve danh sach ma bi ha."""
+    if not qua_gio:
+        return []
+    mua = {x.get('sym') for x in (T.get('signals_today') or []) if x.get('date') == ses}
+    dp = (doc_du_phong().get(ses) or {}).get('sym')
+    ra = []
+    for h in hits:
+        s_ = h['sym']
+        if h.get('dang_cam') or h.get('chot') or s_ in mua or s_ in set(chot or ()) or s_ == dp or da_bao_mua(s_, cu):
+            continue
+        if not (h.get('mua_do') or h.get('truot9') or h['level'] == 'MUA'):
+            continue
+        h.update(level='DE_MAT', reason='DU_SAU_DONG_CUA', mua_do=False, truot9=False, mua_do_du_phong=False, tre=True, prod_ok=False,
+                 miss=['Không có chuông trong phiên: chỉ đủ điều kiện khi thị trường đã đóng cửa — không mua'])
+        ra.append(s_)
+    return ra
+
+
 def chi_watchlist(lvl, why, state, missing, dang_cam=False):
     """30/12/2026 (anh Son: chuong bao de MUA, chi bao ma trong watchlist). Ca FTS 29/12: 17,5 diem (can 45), khong trong
     watchlist, van len 'Sap du' tu 14:00 vi luat NEAR cho thieu MOT dieu kien bat ky, ke ca diem.
@@ -1876,7 +1903,9 @@ def main():
         v = res['values']
         oi = v.get('ordimb')
         hits.append(dict(
-            sym=s, name=t['name'], level=lvl, reason=why, fa=(t.get('state') == 'fa'),
+            sym=s, name=t['name'], level=lvl, reason=why,
+            # 'chua dat co ban' = diem TOI QUA < 45; trong phien diem da len du thi bo nhan (VBB 30/12: vua 'khong mua' vua 'mua')
+            fa=(t.get('state') == 'fa' and 'score' not in (res.get('passed') or [])),
             fund=t.get('fund'),
             price=round(close / 1000, 2), ref=round(basic / 1000, 2),
             pct=round(pct * 100, 2), need_px=nguong_gia(basic, t, sp),
@@ -1918,6 +1947,11 @@ def main():
             miss=[SP.labels(CF).get(k, k) if CF else k for k in res.get('missing', [])],
         ))
 
+    # chi khi co so chuong cua CHINH phien nay va kenh dien thoai dang song (khong thi khong biet da bao hay chua)
+    if spec_ok and cu_ses == ses and kenh_co():
+        tre = ha_ma_tre(hits, cu_mua, T, ses, ses < today or t_vn > MUA_DO_DEN, chot_xep)
+        if tre:
+            print('ma chi du sau gio chuong (khong bao mua):', tre)
     order = {'MUA': 0, 'SAP_DU': 1, 'DE_MAT': 2, 'THEO_DOI': 3}
     # 22/10/2026: thu tu UU TIEN (R38) + luat toi da 1 lenh mua thu treo ghi thang vao ban ghi
     # (truoc chi co trong Telegram) — chay TRUOC khi sap xep de bang theo dung thu tu mua.
