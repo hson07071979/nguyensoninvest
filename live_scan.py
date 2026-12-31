@@ -342,6 +342,71 @@ def chot_phien(CF, syms, fresh, ses, today, now, spec_ok):
     return rec
 
 
+NGAY_CUA_SO = 10     # phut: bat ca cac phut vua qua giua hai lan quet (mo phong mua tre toi 8 phut sau phut du: ket qua gan nhu nhau)
+
+
+def ngay_da_bao(ses):
+    """Ban ghi lenh BAO NGAY da keu cua phien (du_phong.json, kieu='ngay') hoac None. Co ban ghi = ma do giu luot CA PHIEN."""
+    r = doc_du_phong().get(ses)
+    return r if r and r.get('kieu') == 'ngay' else None
+
+
+def bao_ngay_phien(CF, syms, fresh, ses, today, now, spec_ok):
+    """BAO NGAY KHI DU (R63, anh Son chot 31/12/2026): [{sym, phut, gia, ...}] ma vua du dieu kien (signal_spec.bao_ngay_du) trong
+    NGAY_CUA_SO phut gan nhat, xep theo phut du roi thu tu uu tien. Chi chay tu ngay_hm toi truoc gio chot. gia = gia LUC BAO."""
+    hm = now.hour * 100 + now.minute
+    if not (spec_ok and ses == today and SP.bao_ngay_bat(CF, ses)):
+        return []
+    if not int(CF.get('ngay_hm') or 915) <= hm < (gio_chot(CF) or 1410) or ngay_da_bao(ses):
+        return []
+    can = []
+    for s_, r in fresh.items():
+        t = syms.get(s_) or {}
+        sp = t.get('spec')
+        if not sp or t.get('dang_cam') or sp.get('blocked'):
+            continue
+        try:
+            ref = float(r.get('PriceBasic') or 0)
+            if ref > 0 and max(float(r.get('PriceHigh') or 0), float(r.get('PriceClose') or 0)) / ref - 1 >= float(sp.get('thr') or 1):
+                can.append(s_)
+        except (TypeError, ValueError):
+            continue
+    if not can:
+        return []
+    ph = now.hour * 60 + now.minute
+    ra, loi = [], []
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for s_, x in zip(can, ex.map(nen_phut_vietcap, can)):
+            if x is None:
+                loi.append(s_); continue
+            if not x or not x.get('t'):
+                continue
+            r, sp, ex_ = fresh[s_], syms[s_]['spec'], syms[s_].get('exch', 'HOSE')
+            ref = float(r.get('PriceBasic'))
+            try:
+                ar = float(r.get('PriceClose')) / float(r.get('AdjClose'))
+            except Exception:
+                ar = 1.0
+            st0 = SP.trang_thai_phut(x['t'], x['h'], x['l'], x['c'], x['v'], ses, 2400)
+            # gia luc bao phai VAN qua nguong gia (vua cham tran sau khi du thi van bao: mo phong tinh ca truong hop do)
+            if not st0 or not SP.ge32(SP.ret32(SP.f32(st0[1]), SP.f32(ref)), sp['thr']):
+                continue
+            for k in range(ph - NGAY_CUA_SO, ph + 1):
+                st = SP.trang_thai_phut(x['t'], x['h'], x['l'], x['c'], x['v'], ses, k // 60 * 100 + k % 60)
+                res = SP.bao_ngay_du(sp, st, ref, CF, ex_, ar=ar) if st else {}
+                if res.get('ok'):
+                    ra.append(dict(sym=s_, phut=res['phut'], gia=float(st0[1]), gia_du=res['gia'], score=float(res['score']),
+                                   volr=float(res['volr']), du_phong=res['du_phong'], tran=st0[1] >= SP.gia_tran(ref, ex_) - 1))
+                    break
+    if loi:
+        print('BAO NGAY: loi nen phut', loi)
+    import allocator as _AL
+    hang = {x['sym']: x['uu_tien'] for x in _AL.xep_uu_tien([dict(x) for x in ra], CF)}
+    ra.sort(key=lambda x: (x['phut'], hang[x['sym']]))
+    print(f"BAO NGAY {hm}: {len(can)} ma cham nguong gia · du {[x['sym'] for x in ra]}")
+    return ra
+
+
 def so_ma_chinh(op):
     """So ma dang cam KHONG tinh vi the cua V (door='V') — dung cho he so 'lenh thu 3 x0,5', dung nhu engine2
     (R50, 11/11/2026: cua V co co rieng, khong lam nho lenh cua cua chinh)."""
@@ -412,6 +477,13 @@ def co_lenh(h, T, den):
     except Exception as e:
         print('co_lenh loi:', e)
         return None, None, [], None, None
+
+
+def _so2(x):
+    try:
+        return f'{float(x):.1f}'.replace('.', ',')
+    except (TypeError, ValueError):
+        return '?'
 
 
 LY_DO_KV = {'sector_cap': 'trần ngành', 'max_total': 'trần tổng vốn', 'cash': 'hết tiền mặt',
@@ -590,9 +662,11 @@ def gui_telegram(hits, ses, cu_mua, cu_ses, den, frac, T=None, den_tt=None, xac_
     # R48: co luat chot (cfg chot_phut) -> chuong mua do chi tu GIO CHOT (14:25); truoc do chi la dang dan
     _hm = gio_chot((T or {}).get('cfg'))
     _tu = (_hm // 100 + (_hm % 100) / 60) if _hm else MUA_DO_TU
-    if _tu <= t_bao <= MUA_DO_DEN:
+    # R63 BAO NGAY: truoc gio chot chi xet ma vua du luat bao ngay / da bao ngay; ma khac van cho 14:10
+    _som = t_bao < _tu and any(h.get('ngay') for h in hits)
+    if _som or _tu <= t_bao <= MUA_DO_DEN:
         _cf = (T or {}).get('cfg') or {}
-        do_all = sorted([h for h in hits if h.get('mua_do')], key=lambda h: (h.get('uu_tien') or 99, h['sym']))
+        do_all = sorted([h for h in hits if h.get('mua_do') and (h.get('ngay') or not _som)], key=lambda h: (h.get('uu_tien') or 99, h['sym']))
         # 22/11/2026: moi ma 'khong_mua' (het luot do / tran nganh / tran tong von / het tien / du 12 ma) KHONG giu luot
         giu = [h for h in do_all if not h.get('khong_mua')]
         g_cu = giu_luot_cu(cu)
@@ -613,6 +687,9 @@ def gui_telegram(hits, ses, cu_mua, cu_ses, den, frac, T=None, den_tt=None, xac_
                   if h.get('mua_do_du_phong') else f"vol {h['volr']}×")
             if h.get('chot') and _hm:
                 kl = f"*chốt {_hm // 100:02d}:{_hm % 100:02d}* giá {h.get('chot_gia')} · {kl}"
+            if h.get('ngay'):
+                kl = (f"đủ lúc *{h['ngay'] // 100:02d}:{h['ngay'] % 100:02d}* · KL đã khớp {_so2(h['ngay_volr'])}× TB20, dự phóng cả phiên "
+                      f"*{_so2(h['ngay_dp'])}×*" + (" · *đang ở giá trần, có thể không khớp*" if h.get('ngay_tran') else ''))
             dn = doi_ngua_live(h, T or {}, den)
             if dn:
                 size = (f"cỡ *{dn['thuc']:.1f}% NAV*" + (f" ≈ *{dn['tien']/1e6:,.0f} triệu*" if dn.get('tien') else '')
@@ -630,7 +707,11 @@ def gui_telegram(hits, ses, cu_mua, cu_ses, den, frac, T=None, den_tt=None, xac_
         _cuoi = ["", "Cách đặt: LO ngay ở giá bán tốt nhất, trước 14:30 (phiên liên tục). Phần chưa khớp → huỷ, "
                      "đặt lại lệnh ATC lúc 14:30. Mã đang sát/ở trần: đặt càng sớm càng tốt — ATC trần dư mua rất khó khớp.",
                  f"Tối ~18–19h xác nhận ĐK1–8 bằng số đóng cửa + Điều kiện 9: đạt → giữ; không đạt → bán 100% ATC T+{sf}."]
-        _dp_ = [h for h in giu if h.get('mua_do_du_phong') and not h.get('chot')]
+        if any(h.get('ngay') for h in giu):
+            _cuoi = ["", "Cách đặt: LO ngay ở giá bán tốt nhất. Chưa khớp mà giá tụt dưới mức cần thì huỷ.",
+                     f"⚠️ Báo sớm nên chưa chắc: đóng cửa mà KL dưới {_so2(_cf.get('vol_floor', 2.0))}× hoặc giá không giữ được mức cần, "
+                     f"hoặc tối trượt Điều kiện 9 → bán 100% ATC T+{sf}. Mã này giữ lượt mua dò cả phiên."]
+        _dp_ = [h for h in giu if h.get('mua_do_du_phong') and not h.get('chot') and not h.get('ngay')]
         if _dp_:
             _cuoi.insert(1, "⚠️ Lệnh DỰ PHÒNG: KL thật mới " + ', '.join(f"{h['sym']} {h['volr']}×" for h in _dp_)
                          + f" — chưa chắc đủ {_cf.get('vol_floor', 2.0)}× lúc đóng cửa. Bộ máy VẪN GHI LỆNH ở giá lúc báo; "
@@ -643,7 +724,8 @@ def gui_telegram(hits, ses, cu_mua, cu_ses, den, frac, T=None, den_tt=None, xac_
                 # 'DU DIEM MUA — BO MAY KHONG VAO' ben duoi; ma het luot do van ghi kem nhu cu
                 do = [h for h in do_all if h.get('khong_mua') in (None, 'max_unconf') and (h['sym'] in giu_s
                       or ('D:' + h['sym'] not in cu and 'DK:' + h['sym'] not in cu))]
-                _hd = (f"\U0001F7E0 *CHỐT MUA DÒ {_hm // 100:02d}:{_hm % 100:02d}*" if any(h.get('chot') for h in giu)
+                _hd = (f"\U0001F7E0 *MUA DÒ NGAY*" if any(h.get('ngay') for h in giu)
+                       else f"\U0001F7E0 *CHỐT MUA DÒ {_hm // 100:02d}:{_hm % 100:02d}*" if any(h.get('chot') for h in giu)
                        else f"\U0001F7E0 *MUA DÒ* (không mã nào đủ lúc {_hm // 100:02d}:{_hm % 100:02d} → mua ATC theo KL dự phóng)"
                        if _hm else f"\U0001F7E0 *MUA DÒ*")
                 dong = [f"{_hd} — {len(giu)} mã, phiên {ses} · {t_bao_s}", '']
@@ -1356,6 +1438,15 @@ def ghi_du_phong(hits, ses, da_bao, now):
     h = sorted(giu, key=lambda x: (x.get('uu_tien') or 99))[0]
     D_ = doc_du_phong()
     cu = D_.get(ses)
+    if cu and cu.get('kieu') == 'ngay':
+        return cu           # R63: lenh BAO NGAY giu luot ca phien, khong bao gio bi ghi de
+    if h.get('ngay'):
+        D_[ses] = dict(sym=h['sym'], luc=now.strftime('%H:%M:%S'), gia=round(float(h['ngay_gia'])), volr=round(h['ngay_volr'], 2),
+                       du_phong=h['ngay_dp'], phut=h['ngay'], tran=bool(h.get('ngay_tran')), kieu='ngay', truoc=(cu or {}).get('sym'))
+        tmp = DU_PHONG_F + '.tmp'
+        json.dump(D_, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=0, sort_keys=True)
+        os.replace(tmp, DU_PHONG_F)
+        return D_[ses]
     if cu and cu.get('sym') == h['sym']:
         return cu
     D_[ses] = dict(sym=h['sym'], luc=now.strftime('%H:%M:%S'), gia=round(float(h['price']) * 1000),
@@ -1509,7 +1600,7 @@ def nhac_het_luot(hits, nhac, cu_mua, ses, sf):
     return nhac
 
 
-def danh_dau_max_unconf(hits, T, ses, sf=3, truoc=(), den=None):
+def danh_dau_max_unconf(hits, T, ses, sf=3, truoc=(), den=None, khoa=None):
     """THU TU UU TIEN + TOI DA N LENH MUA THU TREO — ghi thang vao ban ghi live.json.
 
     (1) uu_tien (22/10/2026, R38): moi ung vien cua phien duoc danh so 1, 2, 3... theo
@@ -1576,7 +1667,16 @@ def danh_dau_max_unconf(hits, T, ses, sf=3, truoc=(), den=None):
         return 0
     n = 0
     them = []
+    if khoa:
+        # R63: ma da BAO NGAY giu luot ca phien (khach da mua) — khong xet lai cho, khong doi uu tien sang ma khac,
+        # ke ca khi nhip nay thieu gia cua chinh ma do
+        treo.append(khoa)
+        h = next((h for h in ung if h['sym'] == khoa), None)
+        if h and khong_vao_vi(h, T, den, them) is None:
+            them.append(dict(sym=khoa, value=h.get('_kv_tien') or 0.0, sector=h.get('_kv_nganh')))
     for h in ung:
+        if khoa and h['sym'] == khoa:
+            continue
         if len(treo) >= lim:
             h['khong_mua'], h['khong_mua_vi'] = 'max_unconf', list(treo)
             n += 1
@@ -1663,6 +1763,40 @@ def chi_watchlist(lvl, why, state, missing, dang_cam=False):
     if not (set(missing) - {'ordimb'}):
         return lvl, why
     return ('THEO_DOI', 'PARTIAL') if state == 'fa' else (None, 'NGOAI_WATCHLIST')
+
+
+DA_THU_F = '/tmp/nsi_bao_ngay_da_thu.json'
+
+
+def nhanh():
+    """Quet NHANH giua hai lan quet day du (~5 giay): chi hoi bang gia + nen phut cua ma da cham nguong gia. Tra 10 khi co ma VUA du
+    luat bao ngay -> workflow chay quet day du ngay (noi DUY NHAT gui chuong va ghi so). Khong ghi file nao cua repo."""
+    try:
+        now = gio_vn(); ses = now.date().isoformat()
+        T = json.load(open('thresholds.json', encoding='utf-8'))
+        CF = {k: v for k, v in (T.get('cfg') or {}).items() if v is not None}
+        if now.weekday() >= 5 or not SP.bao_ngay_bat(CF, ses) or not str(T.get('asof') or '9') < ses or ngay_da_bao(ses):
+            return 0
+        if not int(CF.get('ngay_hm') or 915) <= now.hour * 100 + now.minute < (gio_chot(CF) or 1410):
+            return 0
+        BO = loai_so_tay()
+        syms = {k: v for k, v in T['syms'].items() if k not in BO and (v.get('spec') or {}).get('in_topn_prev') and not v['spec'].get('blocked')}
+        q = {s_: r for s_, r in quotes_snapshot(list(syms)).items() if s_ in syms and str(r.get('Date', ''))[:10] == ses}
+        moi = {x['sym'] for x in bao_ngay_phien(CF, syms, q, ses, ses, now, True)}
+        try:
+            cu = json.load(open(DA_THU_F))
+        except Exception:
+            cu = {}
+        cu = set(cu.get(ses) or [])
+        if not moi - cu:
+            print(f'quet nhanh {now:%H:%M:%S}: {len(q)} ma co gia, khong co ma moi')
+            return 0
+        json.dump({ses: sorted(cu | moi)}, open(DA_THU_F, 'w'))      # moi ma chi goi quet day du MOT lan
+        print(f'quet nhanh {now:%H:%M:%S}: VUA DU {sorted(moi - cu)} -> quet day du')
+        return 10
+    except Exception as e:
+        print('!! quet nhanh loi:', type(e).__name__, e)
+        return 0
 
 
 def main():
@@ -1853,6 +1987,18 @@ def main():
     # truoc gio chot (trong phien): ung vien mua do chi la DANG DAN, chua bao mua
     truoc_chot = bool(hm_chot) and ses == today and phien_mo and (now.hour * 100 + now.minute) < hm_chot
 
+    # ---- BAO NGAY KHI DU (R63) ---- ma da bao (ban ghi) giu luot ca phien; chua co thi tim ma vua du
+    ngay_ghi = ngay_da_bao(ses) if ses == today else None
+    try:
+        ngay_moi = bao_ngay_phien(CF, syms, fresh, ses, today, now, spec_ok)
+    except Exception as e:
+        print('!! bao ngay loi:', type(e).__name__, e)
+        ngay_moi = []
+    if ngay_ghi:
+        ngay_moi = [dict(sym=ngay_ghi['sym'], phut=ngay_ghi.get('phut'), gia=ngay_ghi.get('gia'), volr=ngay_ghi.get('volr'),
+                         du_phong=ngay_ghi.get('du_phong'), tran=ngay_ghi.get('tran'))]
+    ngay_by = {x['sym']: x for x in ngay_moi}
+
     hits = []; res_by = {}
     # 04/11/2026 (anh Son): ma DA BAO MUA DO trong phien khong duoc "tu xoa" khoi trang khi truot mot
     # dieu kien (truoc: truot dieu kien tinh -> NOT_ELIGIBLE -> bien mat). Giu o 'Sap du', ghi ro thieu gi.
@@ -1903,6 +2049,9 @@ def main():
             lvl, why = 'SAP_DU', 'DA_BAO_DO'
         if cua_chot and s in chot_by and lvl != 'MUA':
             lvl, why = 'SAP_DU', 'CHOT_%d' % hm_chot
+        ng_ = ngay_by.get(s) if not dang_cam else None
+        if ng_ and t_vn < 15.0 and lvl != 'MUA':
+            lvl, why = 'SAP_DU', 'BAO_NGAY'
         if lvl is None:
             continue
         v = res['values']
@@ -1933,11 +2082,14 @@ def main():
             # MUA DO (PROD stage1, 25/09/2026): du DK1-8, DK9 chua co so -> mua ATC, toi xac nhan
             mua_do=bool((CF.get('stage1') is not None and not dang_cam
                          and set(res.get('missing', [])) == {'ordimb'} and not v.get('ordimb_available')) or du_phong
-                        or (cua_chot and s in chot_by and not dang_cam)),
+                        or (cua_chot and s in chot_by and not dang_cam) or (ng_ and t_vn < 15.0)),
             # R48: ma chot luc 14:25 (gio, gia luc chot) / truoc 14:25 chi la dang dan
-            chot=(chot_by[s]['phut'] if s in chot_by else None),
-            chot_gia=(round(chot_by[s]['gia'] / 1000, 2) if s in chot_by else None),
-            cho_chot=(hm_chot if truoc_chot else None),
+            chot=(chot_by[s]['phut'] if s in chot_by and not ng_ else None),
+            chot_gia=(round(chot_by[s]['gia'] / 1000, 2) if s in chot_by and not ng_ else None),
+            cho_chot=(hm_chot if truoc_chot and not ng_ else None),
+            # R63 BAO NGAY: phut du dieu kien (HHMM), gia luc bao (dong), KL luc do va du phong ca phien (x TB20)
+            **(dict(ngay=ng_['phut'], ngay_gia=ng_['gia'], ngay_volr=ng_['volr'], ngay_dp=ng_['du_phong'], ngay_tran=ng_['tran'])
+               if ng_ else {}),
             # KL/GTGD chua du luc quet nhung DU PHONG cuoi phien du (toi xac nhan bang so dong cua)
             mua_do_du_phong=bool(du_phong and set(res.get('missing', [])) != {'ordimb'}),
             volr_proj_curve=vproj_,
@@ -1961,7 +2113,8 @@ def main():
     # 22/10/2026: thu tu UU TIEN (R38) + luat toi da 1 lenh mua thu treo ghi thang vao ban ghi
     # (truoc chi co trong Telegram) — chay TRUOC khi sap xep de bang theo dung thu tu mua.
     n_khong_mua = danh_dau_max_unconf(hits, T, ses, int(CF.get('sell_from', 3) or 3),
-                                      truoc=chot_xep, den=T.get('light', 'VANG')) if spec_ok else 0
+                                      truoc=[x['sym'] for x in ngay_moi] + [s_ for s_ in chot_xep if s_ not in ngay_by],
+                                      den=T.get('light', 'VANG'), khoa=(ngay_ghi or {}).get('sym')) if spec_ok else 0
     hits.sort(key=lambda x: (order[x['level']], x.get('uu_tien') or 99, -x['pct']))
 
     cov = len(fresh) / max(1, len(syms))
@@ -2098,4 +2251,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(nhanh()) if '--nhanh' in sys.argv[1:] else main()

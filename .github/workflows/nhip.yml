@@ -25,7 +25,7 @@ permissions:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 30     # 31/12/2026: nhịp giữ máy tới sát nhịp kế để quét dày (R63 báo ngay khi đủ)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,6 +56,27 @@ jobs:
             done
           }
           mot_nhip
+          # R63 (31/12/2026, anh Sơn: "đủ điều kiện lúc nào báo lúc đó"): 09:00–11:30 và 13:00–14:10 giữ máy tới sát nhịp kế,
+          # mỗi 45 giây quét NHANH một lần (bảng giá + nến phút mã đang chạm ngưỡng); có mã vừa đủ -> quét đầy đủ ngay để kêu chuông.
+          # Mỗi 7 phút vẫn quét đầy đủ một lần cho trang mới và để vòng dự phòng (live.yml) biết đồng hồ còn sống.
+          hm=$((10#$(TZ=Asia/Ho_Chi_Minh date +%H%M))); ph=$(( hm/100*60 + hm%100 )); BUOC=0
+          if   [ "$hm" -ge 900 ]  && [ "$hm" -lt 1130 ]; then BUOC=20; GOC=540
+          elif [ "$hm" -ge 1300 ] && [ "$hm" -lt 1400 ]; then BUOC=15; GOC=780
+          elif [ "$hm" -ge 1400 ] && [ "$hm" -lt 1410 ]; then BUOC=5;  GOC=840; fi
+          if [ "$BUOC" -gt 0 ]; then
+            ket=$(( GOC + ( (ph-GOC)/BUOC + 1 )*BUOC )); [ "$hm" -lt 1130 ] && [ "$ket" -gt 690 ] && ket=690
+            HET=$(( $(TZ=Asia/Ho_Chi_Minh date -d "today 00:00" +%s) + ket*60 - 15 )); CUOI=$(date +%s)
+            while [ $(( $(date +%s) + 45 )) -lt "$HET" ]; do
+              sleep 45
+              rc=0; python live_scan.py --nhanh || rc=$?
+              if [ "$rc" -eq 10 ]; then
+                # vừa có mã đủ: lấy cả bảng giá một lần (nhanh hơn hỏi từng mã) để kêu chuông; bảng hỏng thì quét lại cách thường
+                NSI_BANG_NHANH=1 mot_nhip
+                grep -q '"status": "DATA_DEGRADED"' live.json && mot_nhip
+                CUOI=$(date +%s)
+              elif [ $(( $(date +%s) - CUOI )) -ge 420 ]; then mot_nhip; CUOI=$(date +%s); fi
+            done
+          fi
           # BÁO ĐÚNG GIỜ CHỐT (13/11/2026, audit vào lệnh thực tế): nhịp 14:20 quét xong thì GIỮ MÁY, chờ tới
           # 14:25:20 rồi quét lại ngay. Tin CHỐT MUA DÒ 14:25 không còn phụ thuộc việc GitHub khởi động máy
           # mới cho nhịp 14:25 (đo 02/10–12/11: bản ghi sau chốt trung vị 14:27:02, 2/31 phiên sau 14:30).

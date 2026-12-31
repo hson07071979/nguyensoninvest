@@ -7,6 +7,7 @@ nguồn khác lấp. VN-Index: DNSE hỏng -> VNDIRECT -> VPS, khối lượng q
 Mọi hàm ở đây hỏng thì trả None, không bao giờ đoán."""
 import datetime as dt
 import json
+import os
 import threading
 import time
 
@@ -25,6 +26,8 @@ def _hom():
 def fireant_chet():
     """Thử 3 mã lớn, mỗi mã 1 lần, chờ 8 giây. Hỏi một lần rồi nhớ: FireAnt treo mà cứ thử từng mã thì hết cả phiên."""
     with _khoa:
+        if _S['chet'] is None and os.environ.get('NSI_BANG_NHANH') == '1':
+            _S['chet'] = True           # R63: vừa có mã đủ điều kiện -> lấy cả bảng một lần (Vietcap / VPS, vài giây) để kêu chuông ngay
         if _S['chet'] is None:
             _S['chet'] = True
             h = _hom()
