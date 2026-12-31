@@ -668,6 +668,9 @@ def mot_phien(P, T, C, ses, light, signals, loai, syms_th, nhat_ky, CACHE, ASOF,
     # ---------- 0b. LENH HARD CUA PHIEN TRUOC CHUA VAO SO (vao tre) ----------
     if hard:
         ap_hard_tre(P, T, C, hard, ses, lights or {}, nhat_ky, CACHE, ASOF)
+    # MA DANG CAM KHONG MUA THEM (ca PAN 15/12/2026): lenh mua dat TRUOC ATC, lenh ban khop ATC -> ma con cam luc dau phien
+    # thi ca phien khong mua, du buoc 1 duoi day vua ban het. Cung luat voi engine2 (cfg cam_dau_phien).
+    cam_dau = {p['sym'] for p in P['open'] if p.get('sh', 0) > 0} if C.get('cam_dau_phien') else set()
     # ---------- 1. CHAM SOC CAC VI THE DANG MO ----------
     P['open'] = _cham(P, C, ses, light, nhat_ky, CACHE, ASOF, [p for p in P['open'] if p.get('sh', 0) > 0])
 
@@ -698,6 +701,9 @@ def mot_phien(P, T, C, ses, light, signals, loai, syms_th, nhat_ky, CACHE, ASOF,
         if C.get('use_ordimb', True) and not dat9 and C.get('stage1') is None and not la_v:
             nhat_ky.append(f"TỪ CHỐI {h['sym']} — Điều kiện 9 không đạt ({h.get('ordimb')})")
             continue
+        if h['sym'] in cam_dau and h['sym'] not in dang_cam:
+            nhat_ky.append(f"BỎ QUA {h['sym']} — đầu phiên còn cầm mã này, không mua thêm (lô cũ bán ATC cùng phiên)")
+            continue
         if h['sym'] in dang_cam or h['sym'] in loai:
             continue
         muon_mua.append(dict(h, price=float(h['price']) / 1000,
@@ -725,7 +731,9 @@ def mot_phien(P, T, C, ses, light, signals, loai, syms_th, nhat_ky, CACHE, ASOF,
         # lenh mua trong phien nay (chua co DK9 luc ATC) + lenh da truot DK9 chua ban (buoc 1 da
         # ban cac lenh toi T+3, nen probe_fail con trong so = con treo).
         la_v = h.get('door') == 'V'
-        n_treo = sum(1 for p in P['open'] if (p.get('entry') == ses and p.get('door') != 'V') or p.get('probe_fail'))
+        # Hard Buy cung phien KHONG phai lenh do (engine2: stage 0) — truoc 01/01/2027 bi dem nham, so bo lo lenh bot mua hom do.
+        n_treo = sum(1 for p in P['open'] if (p.get('entry') == ses and p.get('door') != 'V' and p.get('position_source') != 'hard')
+                     or p.get('probe_fail'))
         if not la_v and AL.unconf_blocked(n_treo, C):
             nhat_ky.append(f"BỎ QUA {h['sym']} — {AL.REASON_VI.get('max_unconf')} "
                            f"({n_treo} lệnh treo, tối đa {C.get('max_unconf')})")
