@@ -3,61 +3,11 @@
  "book_id": "LIVE_PAPER",
  "nav_source": "portfolio.json",
  "nav0": 1000000000.0,
- "cash": 930073052.5,
- "nav": 1014493052,
+ "cash": 1014619682.5,
+ "nav": 1014619682,
  "session_done": "2026-12-30",
  "updated": "2026-12-30T21:48:01",
- "open": [
-  {
-   "book_id": "LIVE_PAPER",
-   "position_source": "engine_signal",
-   "nav_source": "portfolio.json",
-   "sym": "VBB",
-   "name": "Ngân hàng Thương mại Cổ phần Việt Nam Thương Tín",
-   "sector": "Ngân hàng",
-   "entry": "2026-12-30",
-   "entry_px": 12600.0,
-   "cost_px": 12618.900000000001,
-   "sh": 6700,
-   "cost": 84546630,
-   "peak": 0.0,
-   "b10": 0,
-   "b20": 0,
-   "part": false,
-   "pyr": false,
-   "held": 0,
-   "light": "DO",
-   "score": 52.9,
-   "ordimb": 0.204,
-   "probe_fail": true,
-   "cond9": "TRUOT",
-   "ordimb_min": 1.4,
-   "prod_config_hash": "a5516ef378f3",
-   "size_theo": 8.4,
-   "size_reasons": [],
-   "last": 12.6,
-   "last_day": "2026-12-30",
-   "pnl": 0.0,
-   "x0": {
-    "date": "2026-12-30",
-    "pos_pct": 8.32,
-    "sector_pct": 8.32,
-    "total_pct": 8.32,
-    "nav": 1014493052
-   },
-   "peak_gain": 0.0,
-   "gain": -0.15,
-   "profit_lock_active": false,
-   "profit_floor": null,
-   "profit_trigger": null,
-   "sellable": false,
-   "exit_reason": null,
-   "pending_exit": "Cond9 không xác nhận — bán lệnh thăm dò",
-   "exit_phan": 1.0,
-   "action": "CHỜ T+3 — Cond9 không xác nhận — bán lệnh thăm dò (chưa bán được, xét lại ATC T+3)",
-   "earliest_sell": "T+3"
-  }
- ],
+ "open": [],
  "closed": [
   {
    "book_id": "LIVE_PAPER",
@@ -323,8 +273,7 @@
   {
    "date": "2026-12-30",
    "items": [
-    "MUA DÒ VBB lúc ATC — tối ĐK9 = 0.204 (cần ≥ 1.4): không xác nhận, bán ATC T+3",
-    "MUA VBB 12.60 × 6,700 cp (8.3% NAV · ngành 8.3% · tổng cổ phiếu 8.3% NAV · lý thuyết 8.4% · đèn Đỏ · OrdImb 0.204)"
+    "HUỶ GHI NHẦM: lệnh VBB 12.60 × 6,700 cp (30/12). Chuông không báo mua mã này trong giờ; bản dựng 21:48 thiếu nến phút nên ghi nhầm. Đã xoá khỏi sổ, hoàn lại tiền và phí."
    ]
   },
   {
@@ -618,23 +567,28 @@
   "sector_cap_ok": true,
   "pyr_sector_over": [],
   "now": {
-   "max_pos_pct": 8.32,
-   "max_sector_pct": 8.32,
-   "total_pct": 8.32
+   "max_pos_pct": 0.0,
+   "max_sector_pct": 0.0,
+   "total_pct": 0.0
   },
   "pnl_reconcile_ok": true,
   "ok": true
  },
  "stats": {
-  "n_open": 1,
+  "n_open": 0,
   "n_closed": 11,
   "winrate": 36.4,
-  "total_return": 1.45,
+  "total_return": 1.46,
   "best": 6.78,
   "worst": -6.19,
   "since": "2026-09-14"
  },
  "migrations": [
+  {
+   "at": "2026-12-31T12:30:00",
+   "session": "2026-12-31",
+   "note": "Huỷ ghi nhầm VBB 30/12/2026 (chuông không báo, thiếu nến phút)"
+  },
   {
    "at": "2026-11-22T15:05:23",
    "session": "2026-11-20",
