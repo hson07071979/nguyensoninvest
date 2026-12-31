@@ -271,6 +271,12 @@
  ],
  "log": [
   {
+   "date": "2026-12-31",
+   "items": [
+    "NÂNG CẤP TRẠNG THÁI SỔ: cấu hình 9ea4b9153092 → 2e4a1a511a18 (không mua/bán lại, không sửa lịch sử)"
+   ]
+  },
+  {
    "date": "2026-12-30",
    "items": [
     "HUỶ GHI NHẦM: lệnh VBB 12.60 × 6,700 cp (30/12). Chuông không báo mua mã này trong giờ; bản dựng 21:48 thiếu nến phút nên ghi nhầm. Đã xoá khỏi sổ, hoàn lại tiền và phí."
@@ -557,7 +563,7 @@
  },
  "dung_lai_2409": true,
  "light": "DO",
- "prod_config_hash": "9ea4b9153092",
+ "prod_config_hash": "2e4a1a511a18",
  "checks": {
   "nav_identity": true,
   "pnl_reconcile_gap_vnd": 2,
@@ -584,6 +590,13 @@
   "since": "2026-09-14"
  },
  "migrations": [
+  {
+   "at": "2026-12-31T22:31:53",
+   "session": "2026-12-31",
+   "from_hash": "9ea4b9153092",
+   "to_hash": "2e4a1a511a18",
+   "n_open": 0
+  },
   {
    "at": "2026-12-31T12:30:00",
    "session": "2026-12-31",
