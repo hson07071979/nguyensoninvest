@@ -67,6 +67,22 @@ LABEL = {
 # engine canslim_score() point order (the float32 sum depends on it)
 PTS_ORDER = ('C1', 'C2', 'C3', 'A1', 'A2', 'N', 'S', 'L', 'I', 'Mom')
 RANK_MIN_N = 40          # fa_ind.pct_rank: fewer valid values -> NaN
+# NGAY NGHI GIAO DICH (01/01/2027): moi cho dem phien toi / T+n chi bo T7, CN nen sau ngay le bao nham (04/01/2027: 'thieu phien 01/01', nhac ban T+3 som
+# mot phien). Lich 2027 theo phuong an nghi le da cong bo; so co the hoan doi -> viec NHAC BAN luon dem lai bang phien CO GIAO DICH THAT (live_scan.ngay_ban).
+NGHI = frozenset(['2027-01-01', '2027-02-04', '2027-02-05', '2027-02-08', '2027-02-09', '2027-02-10', '2027-04-16', '2027-04-30', '2027-05-03',
+                  '2027-09-02', '2027-11-24', '2028-01-03'])
+
+
+def phien_ke(d):
+    """Ngay giao dich ke tiep sau d ('YYYY-MM-DD'), bo T7, CN va ngay nghi da biet."""
+    import datetime as _dt
+    x = _dt.date.fromisoformat(str(d)[:10])
+    while True:
+        x += _dt.timedelta(days=1)
+        if x.weekday() < 5 and x.isoformat() not in NGHI:
+            return x.isoformat()
+
+
 MEAN_N, MEAN_NEED = 20, 16   # fa_ind.sma: 20 sessions, NaN if < 80% present
 
 

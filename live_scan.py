@@ -129,6 +129,12 @@ def latest_row(sym, frm, to):
                 # phien giao dich LIEN TRUOC (tu chinh du lieu, khong doan bang lich —
                 # ngay le khong lam hong viec khop dac ta)
                 row['_prev'] = str(d[-2].get('Date', ''))[:10] if len(d) >= 2 else None
+                if len(d) >= 2:      # quy_doi_quyen(): gia dong cua va he so dieu chinh cua phien lien truoc
+                    try:
+                        row['_gia_prev'] = float(d[-2].get('PriceClose') or 0)
+                        row['_tl_prev'] = float(d[-2].get('AdjClose') or 0) / row['_gia_prev'] if row['_gia_prev'] else None
+                    except (TypeError, ValueError):
+                        pass
                 return row
         except Exception:
             time.sleep(1.2 * (a + 1))
@@ -434,7 +440,26 @@ def so_phien(T, them_chinh=False):
     cf = T.get('cfg') or {}
     sf = int(cf.get('sell_from') or 3)
     tru = float(cf.get('fee_sell') or 0.0025) + float(cf.get('slip') or 0.0)
-    ban = [p for p in op if p.get('probe_fail') and int(p.get('held') or 0) + 1 >= sf]
+    # 01/01/2027: dinh gia lai so theo GIA HOM NAY (T['_gia'] = {ma: (gia, tham chieu)}) — bo may tinh NAV va moi tran bang gia
+    # chinh phien do; truoc day chuong dung NAV toi qua nen lech o sat tran (GAS 06/01/2026).
+    gia = (T or {}).get('_gia') or {}
+    if gia:
+        moi_ = []
+        for p in op:
+            g_, r_ = gia.get(p['sym']) or (0, 0)
+            moi_.append(dict(p, value=float(p.get('value') or 0) * g_ / r_) if (g_ and r_) else p)
+        op = moi_
+        nav = cash + sum(float(p.get('value') or 0) for p in op)
+    def _se_ban(p):
+        if int(p.get('held') or 0) + 1 < sf:
+            return False
+        if p.get('probe_fail'):
+            return True
+        # (3) cham luat ban theo gia hien tai -> bo may ban ATC phien nay, tien va cho trong duoc tra lai truoc khi mua (HAH 14/02/2022)
+        k = p.get('ke_hoach') or {}
+        g_ = (gia.get(p['sym']) or (0, 0))[0]
+        return bool(g_) and (k.get('viec') == 'BAN' or (k.get('nguong') is not None and g_ / 1000 <= float(k['nguong']) + 1e-9))
+    ban = [p for p in op if _se_ban(p)]
     if ban:
         op = [p for p in op if p not in ban]
         cash += sum(float(p.get('value') or 0) for p in ban) * (1 - tru)
@@ -936,6 +961,75 @@ def gui_telegram(hits, ses, cu_mua, cu_ses, den, frac, T=None, den_tt=None, xac_
 SAT_NGUONG = 0.02   # 25/11/2026: gia trong phien cach nguong ban <= 2% -> bao truoc ATC
 
 
+def he_so_quyen(r, san, gia_cu=None):
+    """NGAY GIAO DICH KHONG HUONG QUYEN (01/01/2027): so nhan dua gia cua TOI QUA ve thang gia HOM NAY (1.0 = khong co quyen).
+    HOSE: gia tham chieu = dong cua phien truoc, thap hon la do chia quyen (doi 368/368 lan tu 2025). HNX / UPCOM tham chieu la
+    gia binh quan nen khong dung duoc: so he so dieu chinh cua hai phien lien nhau."""
+    try:
+        q = 1.0
+        if str(san or 'HOSE').upper().startswith('HO'):
+            cu = float(r.get('_gia_prev') or gia_cu or 0)
+            q = float(r.get('PriceBasic') or 0) / cu if cu > 0 else 1.0
+        if not 0.2 < q < 0.9985:      # ca HOSE: co lan nguon quen sua gia tham chieu (TV2 12/08/2020, DCM 28/10/2020)
+            a, b = r.get('_tl_prev'), float(r.get('AdjClose') or 0) / float(r.get('PriceClose') or 1)
+            q = float(a) / b if a and b else 1.0
+    except (TypeError, ValueError, ZeroDivisionError):
+        return 1.0
+    return q if 0.2 < q < 0.9985 else 1.0
+
+
+def quy_doi_quyen(T, PF, rows, ses):
+    """Ke hoach ban, gia von, nguong, dinh 10 phien, muc cua V deu tinh TOI QUA bang thang gia CU. Ngay chia quyen gia tut dung bang phan
+    quyen (VPI 10/11/2026 -9,1%, MBB 13/08/2025 -24,9%) -> chuong tuong thung cat lo va bao BAN NHAM. Ham nay (1) dua cac cot gia dieu
+    chinh cua dong hom nay ve thang gia toi qua (Adj = gia / q: moi phep so voi chuoi gia cu deu dung), (2) dua cac muc gia THO cua ke
+    hoach sang thang gia hom nay. Tra (T, PF, {ma: q}); T / PF la ban sao, file goc khong doi."""
+    import copy
+    if not ses or ses <= str((T or {}).get('asof') or ''):
+        return T, PF, {}
+    syms = (T or {}).get('syms') or {}
+    # san cua ma ngoai vu tru: suy tu bang theo doi cua V, khong co thi coi la HOSE
+    sv = {x.get('sym'): x.get('exch') for x in (((T or {}).get('cua_v') or {}).get('ds') or [])}
+    Q = {}
+    for s, r in (rows or {}).items():
+        if not r or str(r.get('Date', ''))[:10] != ses:
+            continue
+        x = syms.get(s) or {}
+        q = he_so_quyen(r, x.get('exch') or sv.get(s), ((x.get('spec') or {}).get('ref')))
+        if q == 1.0:
+            continue
+        Q[s] = round(q, 6)
+        for a, b in (('AdjClose', 'PriceClose'), ('AdjOpen', 'PriceOpen'), ('AdjHigh', 'PriceHigh'), ('AdjLow', 'PriceLow')):
+            try:
+                if r.get(b):
+                    r[a] = float(r[b]) / q
+            except (TypeError, ValueError):
+                pass
+    if not Q:
+        return T, PF, Q
+    T = dict(T); PF = copy.deepcopy(PF or {})
+    nhan = lambda d, ks, q: d.update({k: round(float(d[k]) * q, 4) for k in ks if d.get(k) is not None})
+    for kho in ('book', 'ke_hoach_so_tay', 'cua_v', 'nhoi'):
+        T[kho] = copy.deepcopy(T.get(kho))
+    kh = [p.get('ke_hoach') for p in ((T.get('book') or {}).get('positions') or [])] + list(T.get('ke_hoach_so_tay') or [])
+    for k in kh:
+        if k and k.get('sym') in Q:
+            nhan(k, ('nguong', 'gia_von'), Q[k['sym']])
+            if isinstance(k.get('moc'), dict):
+                nhan(k['moc'], list(k['moc']), Q[k['sym']])
+    for x in ((T.get('cua_v') or {}).get('ds') or []):
+        if x.get('sym') in Q:
+            nhan(x, ('can', 'day', 'dong_cua'), Q[x['sym']])
+    for s, x in ((T.get('nhoi') or {}).get('gia') or {}).items():
+        if s in Q:
+            nhan(x, ('h9',), Q[s])
+    for p in (PF.get('open') or []):
+        if p.get('sym') in Q and (p.get('last_done') or '') < ses:
+            nhan(p, ('last',), Q[p['sym']])
+            p['sh_quyen'] = int(float(p.get('sh') or 0) / Q[p['sym']])      # luat nhoi xet tran 50% NAV theo GIA TRI vi the (= bo may), khong theo so co cu
+    print('NGAY KHONG HUONG QUYEN:', Q)
+    return T, PF, Q
+
+
 def danh_gia_thoat(P, rows, CF, ses, now, light_today=None):
     """LUAT THOAT TRONG PHIEN cho so ghi tien (26/09/2026, TOP110 + S1).
 
@@ -998,7 +1092,7 @@ def danh_gia_thoat(P, rows, CF, ses, now, light_today=None):
         except Exception as e:
             print('nguong ban loi', p.get('sym'), type(e).__name__, e)
         out.append(dict(sym=p['sym'], entry=p.get('entry'), price=round(raw / 1000, 2), held=held,
-                        cost_px=round(cost / 1000, 3), nguong=_ng, cach_pct=_cach, viec=_viec, ly_do_nguong=_lyng,
+                        cost_px=round((cost * k / f_now if p.get('k_adj') else cost) / 1000, 3), nguong=_ng, cach_pct=_cach, viec=_viec, ly_do_nguong=_lyng,
                         sh=int(p['sh']), sell_sh=_sh, sell_pct_pos=round(100 * _sh / p['sh'], 1) if p['sh'] else None,
                         sell_pct_nav=round(100 * _sh * raw / _nav, 2) if _nav > 0 else None,
                         cond9=p.get('cond9'), ordimb=p.get('ordimb'),
@@ -1133,11 +1227,7 @@ def gui_tom_tat(T, PF, ses, cu, now):
     key = 'TT:' + ses
     if key in cu or (T.get('asof') or '') != ses:
         return []
-    import datetime as _d
-    nx = _d.date.fromisoformat(ses)
-    while True:
-        nx += _d.timedelta(days=1)
-        if nx.weekday() < 5: break
+    nx = dt.date.fromisoformat(phien_cong(ses, 1))
     L = [f"📊 Tóm tắt phiên {ses[8:10]}/{ses[5:7]} — kế hoạch phiên {nx:%d/%m}", '']
     # lenh MUA / BAN hom nay cua so giao dich thuc te (ngan gon)
     mb = []
@@ -1323,6 +1413,57 @@ def cua_v_phien(T, CF, ses, now, rows, cu, bo=(), hop_le=True):
 # bang gia trong phien; keu tu gio chot (14:25) toi 14:45 de kip dat ATC. Toi portfolio.py van
 # ghi lenh nhoi bang gia DONG CUA va den cua chinh phien do (trong phien den/gia la xap xi).
 # =============================================================================
+def gia_hom_nay(rows, ses):
+    """{ma: (gia hien tai, tham chieu)} cua dung phien `ses` (dong, gia tho)."""
+    out = {}
+    for s, r in (rows or {}).items():
+        try:
+            g, b = float(r.get('PriceClose') or 0), float(r.get('PriceBasic') or 0)
+        except (TypeError, ValueError):
+            continue
+        if g > 0 and b > 0 and str(r.get('Date', ''))[:10] == ses:
+            out[s] = (g, b)
+    return out
+
+
+def phan_mua_nay(T, CF, cua_v=None):
+    """Phan NAV (0..1) da danh cho lenh mua cua chinh phien nay: ma cua chinh giu luot (T['_them_chinh']) + ma cua V duoc mua."""
+    nav = so_phien(T)[1] if (T.get('book') or {}).get('nav') else 0
+    tong = sum(float(x.get('value') or 0) for x in (T.get('_them_chinh') or [])) / nav if nav else 0.0
+    ds = {x['sym']: x for x in ((T.get('cua_v') or {}).get('ds') or [])}
+    for x in ((cua_v or {}).get('dat') or []):
+        if x.get('duoc_mua'):
+            tong += float(cua_v_co(ds.get(x['sym']) or x, T, CF)[0] or 0) / 100
+    return tong
+
+
+def phan_ban_nay(exits, CF):
+    """Phan NAV so thuc te (0..1, da tru phi va thue) ma lenh BAN ATC cua chinh phien nay tra lai. Bo may ban truoc roi moi nhoi, nen tien nay
+    dung duoc cho lenh nhoi (GEX 24/07/2025, MBB 14/08/2025: truoc day chuong bao 'khong du tien mat')."""
+    tru = float((CF or {}).get('fee_sell') or 0.0025) + float((CF or {}).get('slip') or 0.0)
+    return sum(float(x.get('sell_pct_nav') or 0) for x in (exits or []) if x.get('exit_reason') and x.get('sellable') is not False) / 100 * (1 - tru)
+
+
+def nav_hom_nay(PF, rows, ses):
+    """(NAV, tien mat) cua so thuc te theo GIA HOM NAY: bo may xet tran 50% NAV mot ma bang NAV chinh phien do. Thieu gia ma nao thi giu gia cu."""
+    nav = float(PF.get('nav') or 0) or None
+    cash = float(PF['cash']) if PF.get('cash') is not None else None
+    if cash is None or not nav:
+        return nav, cash
+    mv = 0.0
+    for p in (PF.get('open') or []):
+        v = float(p.get('sh') or 0) * float(p.get('last_val') or (p.get('last') or 0) * 1000)
+        r = rows.get(p['sym']) or {}
+        try:
+            g, b = float(r.get('PriceClose') or 0), float(r.get('PriceBasic') or 0)
+            if g > 0 and b > 0 and str(r.get('Date', ''))[:10] == ses and (p.get('last_done') or '') < ses:
+                v *= g / b
+        except (TypeError, ValueError):
+            pass
+        mv += v
+    return cash + mv, cash
+
+
 def nhoi_phien(T, CF, PF, ses, now, rows, cu, den):
     """-> (khoa da keu, ban ghi cho live.json)."""
     rec = dict(session=ses, bat=False, xet=[], dat=[])
@@ -1340,8 +1481,12 @@ def nhoi_phien(T, CF, PF, ses, now, rows, cu, den):
     tu = (hm // 100 + (hm % 100) / 60) if hm else MUA_DO_TU
     if not (tu <= t <= MUA_DO_DEN):
         return [], rec
-    nav = float(PF.get('nav') or 0) or None
-    cash = float(PF['cash']) if PF.get('cash') is not None else None
+    nav, cash = nav_hom_nay(PF, rows, ses)
+    # lenh mua cua chinh phien nay (cua chinh, cua V) duoc dung tien TRUOC lenh nhoi (= engine2) — BVH 15/01/2026 chuong bao nhoi khi tien da
+    # danh cho PHR. T['_mua_nay']: phan NAV da danh cho cac lenh do.
+    if cash is not None and nav:
+        cash -= nav * float((T or {}).get('_mua_nay') or 0)
+        cash += float(PF.get('nav') or 0) * float((T or {}).get('_ban_nay') or 0)
     da, moi = [], []
     for p in (PF.get('open') or []):
         vt = NL.tu_so(p, T.get('asof'))
@@ -1476,13 +1621,20 @@ def du_phong_ok(res, CF, volr, tv, frac):
 
 
 def phien_cong(ses, n):
-    """Ngay cua phien T+n (bo thu 7, CN; ngay le chua tru — ghi 'du kien')."""
-    d = dt.date.fromisoformat(ses)
-    while n > 0:
-        d += dt.timedelta(days=1)
-        if d.weekday() < 5:
-            n -= 1
-    return d.isoformat()
+    """Ngay cua phien T+n (bo thu 7, CN, ngay le trong signal_spec.NGHI) — van ghi 'du kien'."""
+    for _ in range(int(n)):
+        ses = SP.phien_ke(ses)
+    return ses
+
+
+def ngay_ban(mua, sf, T, ses, today):
+    """Ngay ban T+sf cua lenh mua ngay `mua`, dem bang phien CO GIAO DICH THAT (light_by_date cua bo may + phien dang quet); phan chua toi thi
+    uoc bang phien_cong. Hang chua ve ma nhac ban, hay nhac tre mot phien, deu la loi."""
+    lb = (T or {}).get('light_by_date') or {}
+    if not lb or min(lb) > mua:          # khong co / khong con lich su phien
+        return phien_cong(mua, sf)
+    co = sorted(d for d in set(lb) | {ses} if d > mua and d <= today)
+    return co[sf - 1] if len(co) >= sf else phien_cong(co[-1] if co else mua, sf - len(co))
 
 
 def vni_dnse():
@@ -1869,6 +2021,8 @@ def main():
     from collections import Counter
     ses = Counter(str(r.get('Date', ''))[:10] for r in rows.values()).most_common(1)[0][0] or today
     T['_ses'] = ses      # so_phien(): book toi qua nhin tu phien dang quet (lenh do ban ATC hom nay)
+    # ngay khong huong quyen: moi muc gia cua toi qua dua ve cung thang voi gia hom nay (TRUOC moi phep so ben duoi)
+    T, PF, quyen = quy_doi_quyen(T, PF, {**rows_pf, **rows}, ses)
     # ---- NGUON DONG TIEN THU HAI (audit 24/09/2026) ----
     # FireAnt Markets/Quotes: snapshot song, CUNG dinh nghia 4 truong (so lenh +
     # KL dat mua/ban), khop HistoricalQuotes 147/147 ma khi doi chung sau phien.
@@ -1940,7 +2094,7 @@ def main():
             return 99
         n, d = 0, d0 + dt.timedelta(days=1)
         while d < d1:
-            n += d.weekday() < 5
+            n += d.weekday() < 5 and d.isoformat() not in SP.NGHI
             d += dt.timedelta(days=1)
         return n
     prev_ses = Counter(r.get('_prev') for r in rows.values() if str(r.get('Date', ''))[:10] == ses
@@ -2122,9 +2276,11 @@ def main():
     order = {'MUA': 0, 'SAP_DU': 1, 'DE_MAT': 2, 'THEO_DOI': 3}
     # 22/10/2026: thu tu UU TIEN (R38) + luat toi da 1 lenh mua thu treo ghi thang vao ban ghi
     # (truoc chi co trong Telegram) — chay TRUOC khi sap xep de bang theo dung thu tu mua.
+    if ses > str(T.get('asof') or ''):
+        T['_gia'] = gia_hom_nay({**rows_pf, **rows}, ses)     # so_phien(): NAV, tran va lenh sap ban theo gia hom nay
     n_khong_mua = danh_dau_max_unconf(hits, T, ses, int(CF.get('sell_from', 3) or 3),
                                       truoc=[x['sym'] for x in ngay_moi] + [s_ for s_ in chot_xep if s_ not in ngay_by],
-                                      den=T.get('light', 'VANG'), khoa=(ngay_ghi or {}).get('sym')) if spec_ok else 0
+                                      den=(den_live or T.get('light', 'VANG')), khoa=(ngay_ghi or {}).get('sym')) if spec_ok else 0
     hits.sort(key=lambda x: (order[x['level']], x.get('uu_tien') or 99, -x['pct']))
 
     cov = len(fresh) / max(1, len(syms))
@@ -2156,7 +2312,8 @@ def main():
     # Truot ĐK1-8 (vd KL cuoi phien < 2,0x) -> bo may KHONG co lenh nay -> so ghi tien khong co ->
     # khong co chuong thoat -> phai nhac rieng: ban 100% ATC phien T+sell_from (nhac_ban).
     t_now = now.hour + now.minute / 60
-    nhac = [x for x in doc_nhac_ban() if (x.get('ban') or '') >= today]
+    nhac = [dict(x, ban=ngay_ban(x['mua'], int(CF.get('sell_from', 3) or 3), T, ses, today)) if x.get('mua') else x for x in doc_nhac_ban()]
+    nhac = [x for x in nhac if (x.get('ban') or '') >= today]
     xac_nhan = []
     if ses == today and t_now >= 15.25 and cu_ses == ses:
         for key in sorted(k for k in cu_mua if k.startswith('D:')):
@@ -2168,10 +2325,10 @@ def main():
             # lan quet nay la ket luan MOI NHAT cho phien -> bo dong nhac cu cua chinh ma nay
             nhac = [x for x in nhac if not (x.get('sym') == s_ and x.get('mua') == ses)]
             if kq == 'TRUOT_DK18':
-                ngay_ban = phien_cong(ses, int(CF.get('sell_from', 3) or 3))
-                nhac.append(dict(sym=s_, mua=ses, ban=ngay_ban, ly_do='không đủ ĐK1–8 lúc đóng cửa: ' +
+                nb_ = phien_cong(ses, int(CF.get('sell_from', 3) or 3))      # KHONG dat ten 'ngay_ban': trung ten ham
+                nhac.append(dict(sym=s_, mua=ses, ban=nb_, ly_do='không đủ ĐK1–8 lúc đóng cửa: ' +
                                  ', '.join(SP.labels(CF).get(k, k) for k in m18)))
-                xac_nhan.append(dict(sym=s_, ket_qua='TRUOT_DK18', thieu=m18, ban=ngay_ban))
+                xac_nhan.append(dict(sym=s_, ket_qua='TRUOT_DK18', thieu=m18, ban=nb_))
             elif kq == 'CHUA_RO':
                 xac_nhan.append(dict(sym=s_, ket_qua='CHUA_RO', chua_co_so=m18))
             else:
@@ -2194,10 +2351,12 @@ def main():
     # la cua 2 phien truoc ma chuong van chay im lang. Phat hien thi BAO NGAY ve dien thoai, mot lan/phien.
     try:
         _asof = str(T.get('asof') or '')
-        if ses == today and _asof and phien_cong(_asof, 1) < ses:
-            out['du_lieu_cu'] = dict(asof=_asof, can=phien_cong(_asof, 1))
+        # 01/01/2027: phien lien truoc lay tu CHINH du lieu gia (prev_ses), khong doan bang lich — sau ngay le tung bao nham
+        _thieu = prev_ses if prev_ses else phien_cong(_asof, 1) if _asof else ''
+        if ses == today and _asof and (_thieu > _asof if prev_ses else _thieu < ses):
+            out['du_lieu_cu'] = dict(asof=_asof, can=_thieu)
             if 'CU:' + ses not in (cu_mua if cu_ses == ses else set()) and kenh_co() and now.weekday() < 5:
-                if gui_tin(f"🚨 DỮ LIỆU CŨ — bản dựng mới nhất là phiên {_asof}, thiếu phiên {phien_cong(_asof, 1)}.\n"
+                if gui_tin(f"🚨 DỮ LIỆU CŨ — bản dựng mới nhất là phiên {_asof}, thiếu phiên {_thieu}.\n"
                            "Ngưỡng bán / kế hoạch bán / sổ thực tế hôm nay đang tính trên số CŨ.\n"
                            "Bản dựng tự chạy lại mỗi tối, không cần bấm gì. Hôm nay kiểm lại giá bán trên app công ty chứng khoán trước khi đặt.",
                            md=False, prio=5, tags=['rotating_light']):
@@ -2231,11 +2390,16 @@ def main():
         print('cua V loi:', type(e).__name__, e)
     # LENH NHOI (13/11/2026): vi the so giao dich thuc te du luat nhoi -> chuong MUA THEM ATC
     try:
+        T['_mua_nay'] = phan_mua_nay(T, CF, out.get('cua_v'))
+        T['_ban_nay'] = phan_ban_nay(out.get('exits'), CF)
+        out['ban_nay'] = round(T['_ban_nay'], 4)
+        out['mua_nay'] = round(T['_mua_nay'], 4)      # trang web (p21) tru phan tien nay truoc khi xet nhoi
         _kn, out['nhoi'] = nhoi_phien(T, CF, PF, ses, now, {**rows_pf, **rows}, _cu,
                                       ((den_tt or {}).get('light') or T.get('light')))
         da_keu += _kn
     except Exception as e:
         print('nhoi loi:', type(e).__name__, e)
+    out['quyen'] = quyen      # {ma: he so}: trang web nhan vao gia von / nguong cua toi qua
     out['alerted'] = dict(session=ses, syms=sorted((cu_mua if cu_ses == ses else set()) | set(da_keu)))
     out['nhac_ban'] = nhac
     out['chot'] = chot_rec
