@@ -489,7 +489,7 @@ def _so2(x):
 LY_DO_KV = {'sector_cap': 'trần ngành', 'max_total': 'trần tổng vốn', 'cash': 'hết tiền mặt',
             'max_pos_n': 'đủ số mã tối đa', 'min_size': 'chỗ còn lại dưới cỡ tối thiểu',
             'max_unconf': 'hết lượt mua dò', 'het_luot_v': 'hết lượt cửa V trong phiên', 'v_max_n': 'đủ số mã cửa V',
-            'cho': 'không còn chỗ'}
+            'cho': 'không còn chỗ', 'dang_cam': 'đầu phiên còn cầm mã này, không mua thêm'}
 
 
 def khong_vao_vi(h, T, den, them=(), toi=False):
@@ -573,6 +573,8 @@ def doi_ngua_live(h, T, den, quotes=None):
         # co lenh moi giu he so 'lenh thu 3' tinh TRUOC khi ban (n_open = so ma truoc ban, dung engine2)
         A2 = AL.entry_target(nav, cash + v * (1 - fee), inv - float(ch.get('value') or 0), secv(con), so_ma_chinh(op), den,
                              risk_mul=sp.get('rmul', 1.0), base_rng=sp.get('base'), cfg=CF)
+        if not A2['ok']:        # ban xong ma moi van bi chan (tran nganh...) -> khong bao ban (= engine2)
+            return None
         return dict(sym=ch['sym'], gain=ch['gain'], px=ch.get('px_now'), shares=ch.get('shares'),
                     thuc=round(A2['actual'] / nav * 100, 1), tien=A2['actual'], truoc=round(A['actual'] / nav * 100, 1))
     except Exception as e:
@@ -1645,10 +1647,18 @@ def danh_dau_max_unconf(hits, T, ses, sf=3, truoc=(), den=None, khoa=None):
     den = den or T.get('light')
     lim = int(cf['max_unconf']) if cf.get('max_unconf') is not None else 10 ** 9
     if chot:
-        treo = [p['sym'] for p in pos if p.get('probe_fail') or int(p.get('held') or 0) == 0]
+        # lenh do = khong phai cua V, khong phai Hard Buy (engine2 stage 1/3)
+        treo = [p['sym'] for p in pos if p.get('probe_fail')
+                or (int(p.get('held') or 0) == 0 and p.get('door') != 'V' and not p.get('hard'))]
+        # CA PAN 15/12/2026: ma con cam dau phien, ban ATC chinh phien nay -> toi khong con trong so nhung van la 'dang cam, khong mua them'
+        dau = set((T.get('book') or {}).get('cam_dau_phien') or []) if cf.get('cam_dau_phien') else set()
         n = 0
         for h in ung:
             if h['sym'] in da_mua:
+                continue
+            if h['sym'] in dau:
+                h['khong_mua'], h['khong_mua_vi'] = 'dang_cam', []
+                n += 1
                 continue
             if len(treo) >= lim:
                 h['khong_mua'], h['khong_mua_vi'] = 'max_unconf', list(treo)
