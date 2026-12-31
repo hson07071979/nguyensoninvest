@@ -72,13 +72,13 @@ jobs:
             # Một nhịp hỏng KHÔNG được làm chết cả vòng lặp: FireAnt chặn tạm là
             # chuyện thường, nhịp sau tự khỏi. Đây là lý do không dùng `set -e`.
             # DỰ PHÒNG CHO ĐỒNG HỒ ẢO (28/09/2026): luôn quét trên bản live.json MỚI NHẤT (giữ
-            # đúng danh sách đã báo, không báo trùng), và nếu nhịp đồng hồ vừa chạy < 8 phút thì
+            # đúng danh sách đã báo, không báo trùng), và nếu nhịp đồng hồ vừa chạy < 10 phút thì
             # nhường — vòng này chỉ gánh khi đồng hồ ảo im lặng.
             git fetch -q origin main && git reset -q --hard origin/main
             LAST_MSG=$(git log -1 --format=%s origin/main -- live.json)
             LAST_TS=$(git log -1 --format=%ct origin/main -- live.json)
             TUOI=$(( $(date +%s) - ${LAST_TS:-0} ))
-            if [[ "$LAST_MSG" == Nhịp\ đồng\ hồ* ]] && [ "$TUOI" -lt 480 ]; then
+            if [[ "$LAST_MSG" == Nhịp\ đồng\ hồ* ]] && [ "$TUOI" -lt 600 ]; then
               echo "  đồng hồ ảo vừa quét $(( TUOI / 60 )) phút trước — nhường nhịp này"
             else
               python live_scan.py || echo "!! live_scan.py lỗi — bỏ qua nhịp này"
@@ -117,7 +117,10 @@ jobs:
 
             # Dày hơn ở CỬA SỔ QUYẾT ĐỊNH 14h00–14h45: hệ chỉ ăn tiền nếu khớp
             # trong chính phiên bắn tín hiệu, và tài liệu đòi xác nhận sau 14h00.
-            if [ "$PHUT" -ge 1400 ] && [ "$PHUT" -lt 1445 ]; then
+            # R63 (31/12/2026) báo ngay khi đủ: 09:15–14:10 mỗi 2 phút ngó một lần; đồng hồ còn sống (< 10 phút) thì vẫn nhường.
+            if { [ "$PHUT" -ge 914 ] && [ "$PHUT" -lt 1130 ]; } || { [ "$PHUT" -ge 1259 ] && [ "$PHUT" -lt 1410 ]; }; then
+              NGHI=120
+            elif [ "$PHUT" -ge 1400 ] && [ "$PHUT" -lt 1445 ]; then
               NGHI=300      # 5 phút
             elif [ "$PHUT" -ge 1530 ]; then
               NGHI=900      # 15 phút — chờ số lệnh sau phiên

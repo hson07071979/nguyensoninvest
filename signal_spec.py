@@ -619,3 +619,62 @@ def chot_du(sp, st, ref, cfg, ar=1.0):
             miss.append('score')
     return dict(ok=not miss, missing=miss, score=sc, volr=(None if isnan(volr) else volr),
                 gia=float(px), phut=int(hm), pct=(None if isnan(pct) else pct))
+
+
+# ============================================================================
+# BAO NGAY KHI DU (R63, anh Son chot 31/12/2026: "du dieu kien luc nao bao luc do")
+# ----------------------------------------------------------------------------
+# Trong phien, tu cfg ngay_hm (09:15) toi truoc gio chot 14:10: phut dau tien mot ma du DK1-8 voi san KL thap hon
+# (cfg ngay_kl, PROD 0,8x TB20; GTGD ha cung ty le) VA KL du phong ca phien >= cfg ngay_dp x TB20 (PROD 4x)
+# VA gia CHUA o tran -> chuong bao mua ngay, ma do giu luot ca phien. Khong ai du -> chot 14:10 va du phong nhu cu.
+# Toi: dong cua khong du DK1-8 (KL that < 2x, gia tut...) hoac truot DK9 -> ban 100% ATC T+3.
+# MOT dinh nghia: live_scan goi ham nay; bo may KHONG tinh lai ma vao dung ban ghi chuong (du_phong.json, kieu='ngay').
+# ============================================================================
+KL_TRONG_NGAY = ((9.25, 0.02), (9.50, 0.10), (10.00, 0.22), (10.50, 0.31), (11.00, 0.40), (11.50, 0.51), (13.00, 0.53),
+                 (13.50, 0.65), (14.00, 0.80), (14.25, 0.87), (14.50, 0.92), (14.70, 0.95), (14.75, 1.00))
+
+
+def phan_kl(hm):
+    """Phan KL ca phien thuong da khop toi HHMM (= live_scan.VOL_CURVE, co test giu hai bang bang nhau)."""
+    t = int(hm) // 100 + (int(hm) % 100) / 60.0
+    if t <= KL_TRONG_NGAY[0][0]:
+        return KL_TRONG_NGAY[0][1]
+    for (t0, f0), (t1, f1) in zip(KL_TRONG_NGAY, KL_TRONG_NGAY[1:]):
+        if t <= t1:
+            return f0 + (f1 - f0) * (t - t0) / (t1 - t0)
+    return 1.0
+
+
+def gia_tran(ref, exch):
+    """Gia tran (dong) theo gia tham chieu: HOSE 7%, HNX 10%, UPCoM 15%, lam tron XUONG buoc gia."""
+    e = str(exch).upper()
+    x = float(ref) * (1.07 if e in ('HOSE', 'HSX') else 1.15 if e == 'UPCOM' else 1.10)
+    b = buoc_gia(x, exch)
+    return math.floor(round(x / b, 6)) * b
+
+
+def bao_ngay_bat(cfg, ses):
+    """Luat bao ngay co hieu luc cho phien ses (YYYY-MM-DD) khong."""
+    return bool(cfg.get('ngay_kl') and cfg.get('ngay_dp') and cfg.get('ngay_tu') and str(ses) >= str(cfg['ngay_tu']))
+
+
+def bao_ngay_du(sp, st, ref, cfg, exch, ar=1.0):
+    """Trang thai luy ke st (trang_thai_phut) da du de BAO NGAY chua. Tra ve dict cua chot_du + du_phong (x TB20), cham_tran."""
+    m = float(cfg['ngay_kl'])
+    res = chot_du(sp, st, ref, dict(cfg, vol_floor=m, gtgd_min=float(cfg['gtgd_min']) * m / float(cfg['vol_floor'])), ar)
+    res['du_phong'], res['cham_tran'] = None, None
+    if not st or not sp:
+        return res
+    hm, px, kl = int(st[0]), float(st[1]), float(st[4])
+    n = int(sp.get('vol_c19') or 0)
+    vm = float(sp.get('vol_s19') or 0) / n if n else 0.0
+    res['du_phong'] = round(kl / phan_kl(hm) / vm, 2) if vm > 0 else None
+    res['cham_tran'] = px >= gia_tran(ref, exch) - 1
+    if hm < int(cfg.get('ngay_hm') or 915) or hm >= int(cfg.get('chot_phut') or 1410):
+        res['missing'].append('gio')
+    if vm <= 0 or kl / phan_kl(hm) < float(cfg['ngay_dp']) * vm:
+        res['missing'].append('du_phong')
+    if res['cham_tran']:
+        res['missing'].append('tran')
+    res['ok'] = not res['missing']
+    return res
