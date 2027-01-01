@@ -56,6 +56,24 @@ KL_NOW_K, KL_PROJ_K = 0.75, 0.90             # x vol_floor: KL hien tai >= 1,5x 
 
 
 
+def thieu_phien_cu(t, CF, pct, volr, tv, oi, da_xong):
+    """CHU HIEN TREN TRANG khi bang dieu kien toi khong danh cho phien dang xem (01/01/2027: trang hien 'Con thieu: spec').
+    Phien da dong va toi da cham xong -> ghi dung dieu kien con thieu cua phien do. Chi la chu hien thi: KHONG vao
+    missing_conditions, khong tham gia quyet dinh mua / mua do."""
+    if not da_xong:
+        return ['bảng điều kiện của phiên này chưa có, hệ không báo mua']
+    L = SP.labels(CF); m = []
+    if t.get('thr') is not None and pct * 100 < float(t['thr']) - 1e-4:
+        m.append(L['pct'])
+    if volr < float(CF.get('vol_floor') or 0):
+        m.append(L['vol'])
+    if tv < float(CF.get('gtgd_min') or 0):
+        m.append(L['gtgd'])
+    if CF.get('use_ordimb') and (oi is None or oi < float(CF.get('ordimb_min') or 0)):
+        m.append(L['ordimb'])
+    return m + [str(x) for x in t.get('miss') or []]
+
+
 def nguong_gia(basic, t, sp):
     """Nguong gia dong cua cua CHINH phien dang quet, tinh tu GIA THAM CHIEU (PriceBasic)
     — dung phep so cua signal_spec.evaluate. thresholds.json['need_px'] tinh tu gia dong
@@ -2265,7 +2283,8 @@ def main():
             da_bao_do=(s in bao_do),
             cond={SP.labels(CF).get(k, k) if CF else k: (k in res.get('passed', []))
                   for k in res.get('required', [])},
-            miss=[SP.labels(CF).get(k, k) if CF else k for k in res.get('missing', [])],
+            miss=(thieu_phien_cu(t, CF, pct, volr, tv, oi, not phien_mo and ses <= (T.get('asof') or ''))
+                  if res.get('missing') == ['spec'] else [SP.labels(CF).get(k, k) for k in res.get('missing', [])]),
         ))
 
     # chi khi co so chuong cua CHINH phien nay va kenh dien thoai dang song (khong thi khong biet da bao hay chua)
