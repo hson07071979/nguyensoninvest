@@ -99,5 +99,5 @@ def tu_so(p, asof):
         return None
     return dict(sym=p['sym'], held_next=int(p.get('held') or 0) + 1,
                 gain_last=(float(p['gain']) / 100 if p.get('gain') is not None else None),
-                last_raw=float(p.get('last') or 0) * 1000, sh=int(p['sh']), pyr=bool(p.get('pyr')),
+                last_raw=float(p.get('last') or 0) * 1000, sh=int(p.get('sh_quyen') or p['sh']), pyr=bool(p.get('pyr')),
                 door=p.get('door'), probe_fail=bool(p.get('probe_fail')), part=bool(p.get('part')))
