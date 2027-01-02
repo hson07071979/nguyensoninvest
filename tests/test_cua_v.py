@@ -129,6 +129,44 @@ class ChuongCuaV(S1T.Book):
         da, _, nh = self.L.cua_v_phien(self.T, CFGV, self.SES, self.luc('15:40'), self.rows(12500, 21000), {'V:WWW'})
         self.assertEqual((da, nh), ([], []))                    # dong cua van du va van dung dau -> giu
 
+    # ---- R68 (03/01/2027): hang thanh khoan cua chinh phien nay ----
+    def _hang(self, **tv):
+        """180 ma; VVV toi qua hang 122 (trong TOP), NGO hang 123 (ngoai). tv = GTGD phien nay cua tung ma."""
+        gt = {f'M{i:03d}': 1000. - i for i in range(180)}
+        gt['VVV'] = gt.pop('M121'); gt['NGO'] = gt.pop('M122')
+        T = dict(self.T, syms={s: dict(spec=dict(tv_s19=g * 19, tv_c19=19)) for s, g in gt.items()},
+                 cua_v=dict(bat=True, ds=[self.T['cua_v']['ds'][0]],
+                            ds_ngoai=[dict(sym='NGO', can=20000, day=16600, sector='Z', rmul=1.0, vma20=1e6)]))
+        rows = {s: dict(Date=self.SES, PriceClose=1000, Volume=1e6, TotalValue=tv.get(s, g)) for s, g in gt.items()}
+        rows['VVV'].update(PriceClose=12500, Volume=2e6); rows['NGO'].update(PriceClose=21000, Volume=3e6)
+        return T, dict(CFGV, v_top_n=122), rows
+
+    def _keu(self, T, CF, rows, hhmm='14:40'):
+        now = self.luc(hhmm)
+        return self.L.cua_v_phien(T, CF, self.SES, now, rows, set())[0]
+
+    def test_ngoai_top_khong_du_thanh_khoan_thi_khong_keu(self):
+        T, CF, rows = self._hang()
+        self.assertEqual(self._keu(T, CF, rows), ['V:VVV'])
+
+    def test_vua_nhay_vao_top_thi_keu_va_ma_bi_day_ra_thi_khong(self):
+        T, CF, rows = self._hang(NGO=9000.)                     # NGO no thanh khoan -> vao TOP 122, day VVV xuong 123
+        self.assertEqual(self._keu(T, CF, rows), ['V:NGO'])
+        self.assertIn('vừa vào nhóm mã thanh khoản', self.tin[0])
+
+    def test_thieu_gia_nhieu_ma_thi_dung_bang_toi_qua(self):
+        T, CF, rows = self._hang(NGO=9000.)
+        rows = {s: r for i, (s, r) in enumerate(rows.items()) if s in ('VVV', 'NGO') or i % 2}
+        self.assertEqual(self._keu(T, CF, rows), ['V:VVV'])
+
+    def test_gtgd_trong_phien_quy_ve_ca_phien(self):
+        T, CF, rows = self._hang()
+        f = 0.5
+        for r in rows.values():
+            r['TotalValue'] *= f
+        H = self.L.hang_v_phien(T, CF, self.SES, rows, f)
+        self.assertEqual((sum(H.values()), H['VVV'], H['NGO']), (122, True, False))
+
     def test_so_ma_chinh_bo_vi_the_v(self):
         self.assertEqual(self.L.so_ma_chinh([dict(sym='A'), dict(sym='B', door='V'), dict(sym='C', door=None)]), 2)
 

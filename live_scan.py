@@ -996,6 +996,12 @@ def he_so_quyen(r, san, gia_cu=None):
     return q if 0.2 < q < 0.9985 else 1.0
 
 
+def _ds_v(T):
+    """Bang theo doi cua V: ma trong TOP toi qua (`ds`) + ma con ngoai TOP co the nhay vao trong phien (`ds_ngoai`, R68)."""
+    cv = (T or {}).get('cua_v') or {}
+    return list(cv.get('ds') or []) + list(cv.get('ds_ngoai') or [])
+
+
 def quy_doi_quyen(T, PF, rows, ses):
     """Ke hoach ban, gia von, nguong, dinh 10 phien, muc cua V deu tinh TOI QUA bang thang gia CU. Ngay chia quyen gia tut dung bang phan
     quyen (VPI 10/11/2026 -9,1%, MBB 13/08/2025 -24,9%) -> chuong tuong thung cat lo va bao BAN NHAM. Ham nay (1) dua cac cot gia dieu
@@ -1006,7 +1012,7 @@ def quy_doi_quyen(T, PF, rows, ses):
         return T, PF, {}
     syms = (T or {}).get('syms') or {}
     # san cua ma ngoai vu tru: suy tu bang theo doi cua V, khong co thi coi la HOSE
-    sv = {x.get('sym'): x.get('exch') for x in (((T or {}).get('cua_v') or {}).get('ds') or [])}
+    sv = {x.get('sym'): x.get('exch') for x in _ds_v(T)}
     Q = {}
     for s, r in (rows or {}).items():
         if not r or str(r.get('Date', ''))[:10] != ses:
@@ -1034,7 +1040,7 @@ def quy_doi_quyen(T, PF, rows, ses):
             nhan(k, ('nguong', 'gia_von'), Q[k['sym']])
             if isinstance(k.get('moc'), dict):
                 nhan(k['moc'], list(k['moc']), Q[k['sym']])
-    for x in ((T.get('cua_v') or {}).get('ds') or []):
+    for x in _ds_v(T):
         if x.get('sym') in Q:
             nhan(x, ('can', 'day', 'dong_cua'), Q[x['sym']])
     for s, x in ((T.get('nhoi') or {}).get('gia') or {}).items():
@@ -1287,14 +1293,41 @@ def gui_tom_tat(T, PF, ses, cu, now):
 # v_max_n vi the V. Chuong tu gio chot (14:25) toi 14:45 — cung khung voi lenh mua do. Toi: gia dong cua khong
 # con >= `can`, hoac het luot -> nhac ban ATC T+sell_from (bo may khong ghi lenh do).
 # =============================================================================
-def cua_v_xet(T, CF, ses, rows, bo=()):
+def hang_v_phien(T, CF, ses, rows, frac=1.0):
+    """Ma nao DANG trong v_top_n ma thanh khoan nhat cua phien nay (R68; signal_spec.v_hang). GTGD trong phien quy ve ca phien bang `frac`.
+    Duoi 90% so ma co gia thi khong du de xep hang -> None (chi tin bang toi qua nhu cu)."""
+    specs = {s: (x or {}).get('spec') for s, x in ((T or {}).get('syms') or {}).items() if (x or {}).get('spec')}
+    tv = {}
+    for s in specs:
+        r = (rows or {}).get(s)
+        if r and str(r.get('Date', ''))[:10] == ses:
+            try:
+                v = float(r.get('TotalValue') or 0)
+            except (TypeError, ValueError):
+                continue
+            if v > 0:
+                tv[s] = v / max(float(frac or 1.0), 0.2)
+    if len(specs) < 150 or len(tv) < 0.9 * len(specs):
+        return None
+    try:
+        return SP.v_hang(specs, tv, int((CF or {}).get('v_top_n') or (CF or {}).get('top_n') or 120))[0]
+    except Exception as e:
+        print('hang_v_phien loi:', type(e).__name__, e)
+        return None
+
+
+def cua_v_xet(T, CF, ses, rows, bo=(), frac=1.0):
     """-> list ung vien DA dat gia `can` o phien `ses` (theo gia hien tai / dong cua), xep KL/TB20 giam dan.
     rows: {ma: dong HistoricalQuotes}; ma thieu thi tai rieng (phien_row). Ma dang cam / bi loai bi bo qua."""
     cv = (T or {}).get('cua_v') or {}
     if not (cv.get('bat') and (CF or {}).get('v_door')):
         return []
     cam = {p['sym'] for p in ((T.get('book') or {}).get('positions') or [])}
-    ds = [x for x in (cv.get('ds') or []) if x.get('sym') and x['sym'] not in cam and x['sym'] not in set(bo)]
+    # R68: bo may xet hang thanh khoan cua CHINH phien nay -> ma vua nhay vao TOP thi keu, ma vua rot khoi TOP thi khong
+    H = hang_v_phien(T, CF, ses, rows, frac) if cv.get('ds_ngoai') is not None else None
+    ngoai = {x.get('sym') for x in (cv.get('ds_ngoai') or [])}
+    ds = [x for x in _ds_v(T) if x.get('sym') and x['sym'] not in cam and x['sym'] not in set(bo)
+          and ((H or {}).get(x['sym'], False) if x['sym'] in ngoai else (H or {}).get(x['sym'], True))]
     out = []
     for x in ds:
         r = rows.get(x['sym'])
@@ -1309,7 +1342,7 @@ def cua_v_xet(T, CF, ses, rows, bo=()):
         if px <= 0 or px < float(x['can']):
             continue
         vm = float(x.get('vma20') or 0)
-        out.append(dict(x, gia=px, volr=round(kl / vm, 2) if vm > 0 else 0.0))
+        out.append(dict(x, gia=px, volr=round(kl / vm, 2) if vm > 0 else 0.0, moi_vao_top=x['sym'] in ngoai))
     out.sort(key=lambda z: (-z['volr'], z['sym']))
     return out
 
@@ -1346,7 +1379,7 @@ def cua_v_phien(T, CF, ses, now, rows, cu, bo=(), hop_le=True):
     tu = (hm // 100 + (hm % 100) / 60) if hm else MUA_DO_TU
     if t < tu:
         return [], rec, []
-    dat = cua_v_xet(T, CF, ses, rows, bo)
+    dat = cua_v_xet(T, CF, ses, rows, bo, frac=clock_frac(now) if t < 15 else 1.0)
     op = so_phien(T, them_chinh=True)[0] if (T.get('book') or {}).get('nav') else ((T.get('book') or {}).get('positions') or [])
     con = max(0, int(CF.get('v_max_n') or 3) - sum(1 for p in op if p.get('door') == 'V'))
     du_ma = len(op) >= int(CF.get('max_pos_n') or 12)
@@ -1384,7 +1417,8 @@ def cua_v_phien(T, CF, ses, now, rows, cu, bo=(), hop_le=True):
                 size = (f"cỡ *{pct:.1f}% NAV*" + (f" ≈ *{tien/1e6:,.0f} triệu*" if tien else '')) if pct else \
                        ("*không còn chỗ* (" + ', '.join(ly) + ")" if pct == 0.0 else "cỡ: không tính được")
                 dong.append(f"*{x['sym']}*  {x['gia']/1000:.2f} — vừa thủng nền rồi bật lại ≥ {float(CF.get('v_up') or 0.2)*100:.0f}% "
-                            f"từ đáy {float(x['day'])/1000:.2f} (cần đóng cửa ≥ {float(x['can'])/1000:.2f}) · vol {x['volr']}×\n   {size}")
+                            f"từ đáy {float(x['day'])/1000:.2f} (cần đóng cửa ≥ {float(x['can'])/1000:.2f}) · vol {x['volr']}×\n   {size}"
+                            + ("\n   vừa vào nhóm mã thanh khoản nhất trong phiên nay" if x.get('moi_vao_top') else ''))
             dong += ['', "Mua thẳng (LO), *không phải lệnh dò*, không chờ Điều kiện 9.",
                      f"Bán theo luật thoát thường; giữ tối đa {cap} phiên.",
                      f"Tối chấm lại bằng giá đóng cửa: không còn đủ thì bán 100% ATC T+{sf}."]
