@@ -268,6 +268,28 @@ def rank_bounds(v, srt, unknown):
     return lo, hi
 
 
+def v_hang(specs, tv_nay, top_n):
+    """HANG THANH KHOAN CUA PHIEN DANG CHAY cho cua V (R68, 03/01/2027) = vn300.build_topn cua phien do.
+    specs: {ma: spec} (180 ma dau toi qua: tv_s19, tv_c19 = tong / so phien co gia tri cua 19 phien truoc);
+    tv_nay: {ma: GTGD phien nay, da quy ve ca phien}. Ma khong co gia phien nay -> tinh tren so cu (nhu sma cua bo may).
+    Ma duoi hang 180 toi qua khong tinh: do 2019-2026, 234/234 tin hieu cua V deu nam trong 180 ma nay, 0 ca lech.
+    -> ({ma: True neu trong top_n}, muc cat)."""
+    x = {}
+    for s, sp in (specs or {}).items():
+        tong, n = _num((sp or {}).get('tv_s19')), int((sp or {}).get('tv_c19') or 0)
+        t = _num((tv_nay or {}).get(s))
+        tong = 0.0 if isnan(tong) else float(tong)
+        if not isnan(t):
+            tong, n = tong + float(t), n + 1
+        if n >= MEAN_NEED and tong > 0:
+            x[s] = tong / n
+    if not x:
+        return {}, None
+    xep = sorted(x.values(), reverse=True)
+    cat = xep[min(int(top_n), len(xep)) - 1]
+    return {s: v >= cat for s, v in x.items()}, cat
+
+
 def topn_bounds(x, tv_desc, unknown, top_n):
     """engine vn300.build_topn for one symbol whose 20-day GTGD is `x`.
     tv_desc: session tvma20 (> 0) of the known cross-section, descending.
