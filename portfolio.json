@@ -273,6 +273,12 @@
   {
    "date": "2026-12-31",
    "items": [
+    "NÂNG CẤP TRẠNG THÁI SỔ: cấu hình e33982843b0a → e9164af1e814 (không mua/bán lại, không sửa lịch sử)"
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "items": [
     "NÂNG CẤP TRẠNG THÁI SỔ: cấu hình 2e4a1a511a18 → e33982843b0a (không mua/bán lại, không sửa lịch sử)"
    ]
   },
@@ -569,7 +575,7 @@
  },
  "dung_lai_2409": true,
  "light": "DO",
- "prod_config_hash": "e33982843b0a",
+ "prod_config_hash": "e9164af1e814",
  "checks": {
   "nav_identity": true,
   "pnl_reconcile_gap_vnd": 2,
@@ -596,6 +602,13 @@
   "since": "2026-09-14"
  },
  "migrations": [
+  {
+   "at": "2027-01-03T00:27:34",
+   "session": "2026-12-31",
+   "from_hash": "e33982843b0a",
+   "to_hash": "e9164af1e814",
+   "n_open": 0
+  },
   {
    "at": "2027-01-01T02:07:01",
    "session": "2026-12-31",

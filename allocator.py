@@ -26,7 +26,7 @@ SECTOR_CAP = 0.30
 DEFAULTS = dict(base_size=0.42, max_pos=0.50, max_total=1.0, max_pos_n=12,
                 min_size=0.02, sector_cap=SECTOR_CAP, base_bonus_range=0.10,
                 base_bonus=1.2,
-                size_map={'XANH': 1.0, 'VANG': 0.6, 'CAM': 0.35, 'DO': 0.2},
+                size_map={'XANH': 1.0, 'VANG': 0.6, 'CAM': 0.6, 'DO': 0.2},
                 # PROD tu 10/11/2026 (anh Son chot 08/11, R49b): lenh thu 3 x0,5 + doi ngua
                 nth_mul=None, rot_mode=None, rot_short=0.5, rot_per_day=1, sell_from=3,
                 fee_sell=0.0, slip_sell=0.0)
